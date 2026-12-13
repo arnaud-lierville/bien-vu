@@ -269,9 +269,9 @@ ou au hasard · variante · nombre de lignes · piège · champ numérique (avan
   « … si on lui ajoute ».
 - Colonne de gauche : bouton « Affiche les écritures » → **toutes** les écritures d'un coup
   (« 6 = 5 + 1 »…, alignées sur le « = »), sans « Rien de spécial à voir ».
-- Colonne de droite : bouton « Affiche un calcul » (grisé tant que les écritures ne sont pas
-  affichées, et tant que le calcul en cours n'est pas terminé) → ajoute une ligne
-  « 6 + 9 = [ ] + 9 ». Les lignes terminées restent affichées.
+- Colonne de droite : pas de bouton. Dès que les écritures sont affichées, le **calcul 1**
+  apparaît (« 6 + 9 = [ ] + 9 ») ; quand le calcul n est fait et juste (ou sa réponse vue), le
+  calcul n + 1 apparaît. Les lignes terminées restent affichées.
 - On **glisse** une écriture de gauche dans la case (souris, doigt, stylet) ; la **toucher** (ou
   `Entrée` au clavier) la pose aussi dans la case du calcul en cours. Une écriture reste
   disponible après usage.
@@ -282,7 +282,7 @@ ou au hasard · variante · nombre de lignes · piège · champ numérique (avan
   de leur fait si plusieurs faits sont actifs) : il termine la ligne.
 - Fini quand tous les calculs sont faits : « Bien vu ! Exercice terminé. » + « Nouvel exercice ».
 - Outils : Relancer, Recommencer (même exercice), Exemple, A− / A+, plein écran, thème.
-  Clavier : `→` = étape suivante (les écritures, puis un calcul), `+` / `−` = taille.
+  Clavier : `→` = afficher les écritures, `+` / `−` = taille.
 - Dans une série : `PageSuivante` / `PagePrécédente` changent de situation.
 
 ### M'entraîner

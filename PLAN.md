@@ -25,7 +25,7 @@ Une tranche verticale complète d'abord, puis on élargit. Chaque étape se term
 - [x] `ecritures.ts` + `generateur.ts` (variété, piège, déterminisme)
 - [x] Mode **Projeter** : deux colonnes,
       plein écran, taille du texte réglable, thèmes clair/sombre
-- [x] Déroulé d'un exercice : écritures d'un coup, « Affiche un calcul », glisser / toucher une
+- [x] Déroulé d'un exercice : écritures d'un coup, calculs un par un, glisser / toucher une
       écriture dans la case, verdict et suggestion, « Voir la réponse », fin d'exercice
 - **Vérification** : l'exemple de référence (6 ; 7, 18, 15, 9) se déroule exactement comme dans
   `CLAUDE.md`.

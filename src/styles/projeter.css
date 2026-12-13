@@ -72,7 +72,7 @@
   font-weight: 700;
 }
 
-/* Grands boutons d'étape : « Affiche les écritures », « Affiche un calcul », « Nouvel exercice ». */
+/* Grands boutons d'étape : « Affiche les écritures », « Nouvel exercice ». */
 .action {
   min-height: var(--cible-tactile);
   margin-top: 0.4em;

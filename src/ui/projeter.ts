@@ -1,5 +1,5 @@
 // Mode Projeter : les deux parties de la phrase, les écritures de la cible (à gauche), puis les
-// calculs un par un (à droite). On glisse (ou on touche) une écriture pour la mettre dans la case
+// calculs un par un (à droite), le suivant dès que le précédent est terminé. On glisse (ou on touche) une écriture pour la mettre dans la case
 // du calcul en cours : si elle aide, le calcul se déroule jusqu'au bout, sinon un message s'affiche.
 
 import { feuille, type Expression } from '../core/expression';
@@ -119,10 +119,9 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
   const operation = situation.lignes[0]?.operation ?? '+';
   const titre2 = html('h2', 'phase-titre', textes.phase2.titre[operation](cibleHtml));
   const listeLignes = el('ol', 'lignes');
-  const boutonCalcul = bouton(textes.projeter.afficherCalcul, () => afficherCalcul(), undefined, 'action');
   const fin = el('div', 'fin');
   fin.setAttribute('aria-live', 'polite');
-  const phase2 = el('section', 'phase phase2', [titre2, listeLignes, boutonCalcul, fin]);
+  const phase2 = el('section', 'phase phase2', [titre2, listeLignes, fin]);
 
   const projection = el('main', 'projection', [phase1, phase2]);
   projection.id = 'contenu';
@@ -143,13 +142,17 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
     ecrituresVisibles = true;
     liste.hidden = false;
     boutonEcritures.hidden = true;
-    majBoutons();
+    afficherCalcul();
   }
 
+  /** Affiche le calcul suivant (le premier dès que les écritures sont là, puis après chaque réussite). */
   function afficherCalcul(): void {
     if (!ecrituresVisibles || enCours()) return;
     const ligne = situation.lignes[lignes.length];
-    if (!ligne) return;
+    if (!ligne) {
+      majFin();
+      return;
+    }
     const li = el('li', 'ligne');
     const etat: EtatLigne = {
       ligne,
@@ -161,7 +164,7 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
     lignes.push(etat);
     listeLignes.append(li);
     rendreLigne(etat);
-    majBoutons();
+    majFin();
   }
 
   /** Met une écriture dans la case du calcul en cours. */
@@ -172,13 +175,13 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
     l.essai = { expression, jugement };
     if (jugement.verdict === 'judicieuse') l.fini = 'reussi';
     rendreLigne(l);
-    majBoutons();
+    afficherCalcul();
   }
 
   function montrerReponse(l: EtatLigne): void {
     l.fini = 'montre';
     rendreLigne(l);
-    majBoutons();
+    afficherCalcul();
   }
 
   function rendreLigne(l: EtatLigne): void {
@@ -237,13 +240,7 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
     l.li.classList.toggle('en-cours', !l.fini);
   }
 
-  function majBoutons(): void {
-    const reste = situation.lignes.length - lignes.length;
-    const bloque = !ecrituresVisibles ? textes.projeter.dabordEcritures : enCours() ? textes.projeter.dabordCalcul : '';
-    boutonCalcul.hidden = reste === 0;
-    boutonCalcul.disabled = bloque !== '';
-    boutonCalcul.title = bloque;
-    boutonCalcul.textContent = textes.projeter.afficherCalculReste(reste);
+  function majFin(): void {
     if (exerciceFini()) {
       fin.replaceChildren(
         el('p', 'bravo', [textes.projeter.termine]),
@@ -337,7 +334,7 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
     ecrituresVisibles = false;
     liste.hidden = true;
     boutonEcritures.hidden = false;
-    majBoutons();
+    majFin();
   };
 
   const outils = el('div', 'outils', [
@@ -355,9 +352,8 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
   const entete = el('header', 'barre', [el('p', 'marque', [textes.titre]), outils]);
   const aide = el('p', 'aide', [textes.projeter.aide]);
   racine.replaceChildren(entete, projection, aide);
-  majBoutons();
 
-  // ----- Clavier : → étape suivante (les écritures, puis un calcul), + / − règlent la taille.
+  // ----- Clavier : → affiche les écritures, + / − règlent la taille.
   const estSaisie = (t: EventTarget | null) =>
     t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement;
   const touche = (ev: KeyboardEvent) => {
@@ -366,7 +362,6 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
       case 'ArrowRight':
         ev.preventDefault();
         if (!ecrituresVisibles) montrerEcritures();
-        else afficherCalcul();
         break;
       case '+':
       case '=':
