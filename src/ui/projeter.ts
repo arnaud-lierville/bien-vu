@@ -253,53 +253,84 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
   }
 
   // ----- Glisser une écriture (souris, doigt, stylet) ; un simple clic la pose aussi.
-  function brancherGlisser(b: HTMLButtonElement, e: Expression): void {
-    let depart: { x: number; y: number; id: number } | null = null;
-    let glisse = false;
-    /** La ligne en cours, si le point (x, y) est dessus. */
-    const sousLePoint = (x: number, y: number) => {
-      const l = enCours();
-      const sous = document.elementFromPoint(x, y);
-      return l && sous && l.li.contains(sous) ? l : null;
-    };
-    b.addEventListener('pointerdown', (ev) => {
-      if (ev.button !== 0) return;
-      depart = { x: ev.clientX, y: ev.clientY, id: ev.pointerId };
-      glisse = false;
-    });
-    b.addEventListener('pointermove', (ev) => {
-      if (!depart || ev.pointerId !== depart.id) return;
-      if (!glisse && Math.hypot(ev.clientX - depart.x, ev.clientY - depart.y) > 6) {
-        glisse = true;
-        b.setPointerCapture(ev.pointerId);
-        fantome = html('div', 'fantome', katex(versLatex(e)));
-        fantome.setAttribute('aria-hidden', 'true');
-        projection.append(fantome);
-        b.classList.add('saisie');
-      }
-      if (glisse && fantome) {
-        fantome.style.translate = `${ev.clientX}px ${ev.clientY}px`;
-        enCours()?.li.classList.toggle('survol', sousLePoint(ev.clientX, ev.clientY) !== null);
-      }
-    });
-    const finir = (ev: PointerEvent, deposer: boolean) => {
-      if (!depart || ev.pointerId !== depart.id) return;
-      depart = null;
-      if (!glisse) return;
+  // Un seul glisser à la fois, suivi au niveau de la fenêtre : la fin du geste n'est jamais perdue.
+  type Glisser = { bouton: HTMLButtonElement; expression: Expression; id: number; x: number; y: number; actif: boolean };
+  let glisser: Glisser | null = null;
+  /** Vrai juste après un glisser : le clic qui suit est ignoré. */
+  let clicAIgnorer = false;
+
+  /** La ligne en cours, si le point (x, y) est dessus. */
+  const sousLePoint = (x: number, y: number) => {
+    const l = enCours();
+    const sous = document.elementFromPoint(x, y);
+    return l && sous && l.li.contains(sous) ? l : null;
+  };
+
+  function arreterGlisser(): void {
+    fantome?.remove();
+    fantome = null;
+    glisser?.bouton.classList.remove('saisie');
+    for (const l of lignes) l.li.classList.remove('survol');
+    glisser = null;
+  }
+
+  const bouger = (ev: PointerEvent) => {
+    const g = glisser;
+    if (!g || ev.pointerId !== g.id) return;
+    if (!g.actif && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) > 6) {
+      g.actif = true;
       fantome?.remove();
-      fantome = null;
-      b.classList.remove('saisie');
-      for (const l of lignes) l.li.classList.remove('survol');
-      if (deposer && sousLePoint(ev.clientX, ev.clientY)) poser(e);
-    };
-    b.addEventListener('pointerup', (ev) => finir(ev, true));
-    b.addEventListener('pointercancel', (ev) => finir(ev, false));
+      fantome = html('div', 'fantome', katex(versLatex(g.expression)));
+      fantome.setAttribute('aria-hidden', 'true');
+      projection.append(fantome);
+      g.bouton.classList.add('saisie');
+    }
+    if (g.actif && fantome) {
+      ev.preventDefault();
+      fantome.style.translate = `${ev.clientX}px ${ev.clientY}px`;
+      enCours()?.li.classList.toggle('survol', sousLePoint(ev.clientX, ev.clientY) !== null);
+    }
+  };
+  /** Le clic que le navigateur envoie à la fin d'un geste est ignoré. */
+  const ignorerClicDuGeste = () => {
+    clicAIgnorer = true;
+    setTimeout(() => (clicAIgnorer = false), 0);
+  };
+  /** Glisser annulé (Échap) : le geste n'est pas fini, on ignore le clic qui le terminera. */
+  let annule = false;
+  const lacher = (ev: PointerEvent) => {
+    if (annule) {
+      annule = false;
+      ignorerClicDuGeste();
+    }
+    const g = glisser;
+    if (!g || ev.pointerId !== g.id) return;
+    arreterGlisser();
+    if (!g.actif) return;
+    ignorerClicDuGeste();
+    if (sousLePoint(ev.clientX, ev.clientY)) poser(g.expression);
+  };
+  const annulerGlisser = () => {
+    if (glisser?.actif) annule = true;
+    if (glisser) arreterGlisser();
+  };
+  window.addEventListener('pointermove', bouger);
+  window.addEventListener('pointerup', lacher);
+  window.addEventListener('pointercancel', annulerGlisser);
+  window.addEventListener('blur', annulerGlisser);
+
+  function brancherGlisser(b: HTMLButtonElement, e: Expression): void {
+    // Pas de glisser natif du navigateur (texte, image) : il avalerait la fin du geste.
+    b.draggable = false;
+    b.addEventListener('dragstart', (ev) => ev.preventDefault());
+    b.addEventListener('pointerdown', (ev) => {
+      if (!ev.isPrimary || ev.button !== 0) return;
+      arreterGlisser();
+      annule = false;
+      glisser = { bouton: b, expression: e, id: ev.pointerId, x: ev.clientX, y: ev.clientY, actif: false };
+    });
     b.addEventListener('click', () => {
-      // Après un glisser, le navigateur envoie aussi un clic : on l'ignore.
-      if (glisse) {
-        glisse = false;
-        return;
-      }
+      if (clicAIgnorer) return;
       poser(e);
     });
   }
@@ -361,6 +392,9 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
   const touche = (ev: KeyboardEvent) => {
     if (ev.altKey || ev.ctrlKey || ev.metaKey || estSaisie(ev.target)) return;
     switch (ev.key) {
+      case 'Escape':
+        annulerGlisser();
+        break;
       case 'ArrowRight':
         ev.preventDefault();
         if (!ecrituresVisibles) montrerEcritures();
@@ -379,6 +413,10 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
   return () => {
     document.removeEventListener('keydown', touche);
     document.removeEventListener('fullscreenchange', majPleinEcran);
-    fantome?.remove();
+    window.removeEventListener('pointermove', bouger);
+    window.removeEventListener('pointerup', lacher);
+    window.removeEventListener('pointercancel', annulerGlisser);
+    window.removeEventListener('blur', annulerGlisser);
+    arreterGlisser();
   };
 }
