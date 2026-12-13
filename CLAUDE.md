@@ -151,7 +151,7 @@ Notation : `a` = partenaire, `n` = cible. « Rond » = multiple de 10 (ou 100, 1
 | `presque-doubles` | + | `a` ± 1 ou 2 | si `n > a` : `n = a + (n − a)` ; si `n < a` : `n = a − (a − n)` | `n = a` (double) | — |
 | `centaine` | + | de quoi atteindre la centaine suivante de `a` | `p = 100 − (a mod 100)`, si `0 < p < n` | `a + n` multiple de 100 | sommes de 2 termes |
 | `unite-decimale` | + | de quoi atteindre l'unité suivante de `a` (décimal) | `p = ⌈a⌉ − a`, si `0 < p < n` | `a + n` entier | sommes de 2 décimaux |
-| `durees` | + | de quoi atteindre l'heure suivante (cible en min) | `p = 60 − minutes(a)`, si `0 < p < n` | tombe sur l'heure | sommes de 2 durées |
+| `durees` | + | de quoi atteindre l'heure suivante (cible en min ; partenaire = **durée**, ex. 2 h 45 min) | `p = 60 − minutes(a)`, si `0 < p < n` | tombe sur l'heure | sommes de 2 durées |
 | `distributivite` | × | dizaines + unités | `n = 10k + u` (ex. 12 = 10 + 2) | `n` < 10 ou multiple de 10 | sommes dizaines + unités |
 | `facteurs` | × | un facteur qui, avec `a`, fait 10/100/1000 | `n = k × m` avec `a × k` ∈ {10, 100, 1000} (25×4, 125×8, 5×2, 50×2, 20×5…) | `a × n` déjà rond directement | produits de 2 facteurs |
 | `division` | ÷ (n ÷ a) | deux multiples de `a`, dont un rond | `n = p + q` (ou `p − q`), `p` et `q` multiples de `a`, `p` multiple de 10 ou 100 | `n` = `a` × (10, 100) directement | sommes de 2 termes ronds |
@@ -171,6 +171,17 @@ Champs numériques par défaut (modifiables dans les réglages) :
 | `division` | — | dividende ≤ 999, diviseur ≤ 12 | dividende ≤ 9999, diviseur ≤ 25 |
 | `fractions-pourcentages` | — | ½, ¼, ¾, 10 %–75 % | tous repères, quantités ≤ 1000 |
 
+Précisions :
+- Solutions multiples : toutes sont « Bien vu ! » (union). Ex. 19 × 6 → 20 − 1 (compensation)
+  **et** 10 + 9 (distributivité).
+- `facteurs` : **tous** les `k` qui conviennent sont judicieux (60 × 5 → 2 × 30 et 20 × 3 ;
+  48 × 25 → 4 × 12).
+- `division` : seuls le multiple rond de `a` **juste en dessous** de `n` (`p + q`) et celui
+  **juste au-dessus** (`p − q`) sont judicieux : 156 ÷ 12 → 120 + 36 et 180 − 24 ; 60 + 96 et
+  144 + 12 sont « valide-inutile ». Le générateur choisit des dividendes tels que `q ÷ a ≤ 10`
+  (pas de décomposition à 3 termes).
+- Phase 1 : au plus **6** écritures attendues, sans `0 + n`, `5 + 1` et `1 + 5` comptant pour une.
+
 Chaque fait a son fichier de tests : l'exemple de référence + cas limites + propriété
 « toute solution a la même valeur que la cible » (vérifiée sur 1000 tirages à graine fixe).
 
@@ -183,9 +194,18 @@ Règles :
 1. **Variété** : les lignes doivent mener à des décompositions **différentes** (signature
    normalisée de la solution principale). On retente un tirage (max 200 essais) avant de
    relâcher la contrainte.
+   **Faits « de la cible »** (`distributivite`, `compensation`) : ce qu'on y voit ne dépend pas
+   du partenaire (12 = 10 + 2 pour ×7, ×8, ×9). Au plus **une ligne** par fait de ce type, les
+   autres lignes venant de faits dépendant du partenaire (12 × 7 → 10 + 2 ; 12 × 25 → 4 × 3 ;
+   12 × 5 → 2 × 6). Si seuls des faits de la cible sont actifs : variante `operations` si
+   plusieurs opérations sont possibles (19 + 47, 63 − 19, 19 × 6 → 20 − 1), sinon la
+   répétition de la décomposition est acceptée (seul le calcul change).
 2. **Piège** : si l'option est active, exactement une ligne piège, à une position aléatoire
-   (jamais systématiquement la dernière).
-3. Pas de partenaire répété ; pas de ligne sans aucune solution ni piège.
+   (jamais systématiquement la dernière). Une ligne n'est un piège que si **aucun** fait actif
+   n'y propose de solution judicieuse (4 + 6 n'est pas un piège si `presque-doubles` est actif :
+   6 = 4 + 2).
+3. Pas de partenaire répété ; pas de ligne sans aucune solution ni piège : ces lignes sont
+   écartées au tirage (ex. 6 + 33 en `dizaine-ajout` seul : p = 7 > 6).
 4. Variante `operations` : même cible, une opération différente par ligne (faits de plusieurs
    opérations). Variante `inverse` : on donne une décomposition et 4 à 6 candidats ; la tâche
    est de repérer pour lesquels elle est judicieuse.
@@ -201,6 +221,9 @@ Règles :
 4. Sinon → `valide-inutile`.
 5. Ligne piège : l'élève dispose d'un bouton « Rien de spécial à voir ». Cliquer dessus sur une
    ligne non piège → `valide-inutile` avec la solution attendue affichée.
+
+Phase 1 (écritures attendues) : nombre **limité**, tirées au hasard (graine) parmi les écritures
+des faits actifs, affichées dans un **ordre aléatoire** ; dédoublonnées à l'ordre près.
 
 Phase 1 en autonomie : chaque écriture saisie est acceptée si sa valeur égale la cible ;
 doublons signalés (à normalisation près : 2 + 4 = 4 + 2) ; une écriture juste hors de la liste
