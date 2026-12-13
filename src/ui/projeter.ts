@@ -19,7 +19,7 @@ import {
 import { rendreLatex as katex } from './katex';
 import { textes } from './textes';
 
-type Actions = { relancer(): void; exemple(): void };
+type Actions = { relancer(): void; exemple(): void; reglages(): void };
 
 /** Petit constructeur d'éléments. */
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -150,7 +150,8 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
     if (!ecrituresVisibles || enCours()) return;
     const ligne = situation.lignes[lignes.length];
     if (!ligne) {
-      majFin();
+      if (lignes.length === 0) fin.replaceChildren(el('p', 'message', [textes.projeter.aucunCalcul]));
+      else majFin();
       return;
     }
     const li = el('li', 'ligne');
@@ -241,7 +242,7 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
   }
 
   function majFin(): void {
-    if (exerciceFini()) {
+    if (lignes.length > 0 && exerciceFini()) {
       fin.replaceChildren(
         el('p', 'bravo', [textes.projeter.termine]),
         bouton(textes.projeter.nouvelExercice, actions.relancer, undefined, 'action'),
@@ -338,6 +339,7 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
   };
 
   const outils = el('div', 'outils', [
+    bouton(textes.reglages.ouvrir, actions.reglages),
     bouton(textes.projeter.relancer, actions.relancer),
     bouton(textes.projeter.recommencer, recommencer),
     bouton(textes.projeter.exemple, actions.exemple),

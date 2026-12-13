@@ -31,8 +31,9 @@ Une tranche verticale complète d'abord, puis on élargit. Chaque étape se term
   `CLAUDE.md`.
 
 ## Étape 3 — Réglages et URL
-- [ ] Panneau de réglages (niveau, faits, cible, variante, nombre de lignes, piège, champ)
-- [ ] État complet dans le hash de l'URL ; **Relancer** change la graine
+- [x] Panneau de réglages (niveau, faits, cible, nombre de calculs, champ) — variante et piège
+      viendront avec les faits / le déroulé qui les utilisent
+- [x] État complet dans le hash de l'URL ; **Relancer** change la graine
 - **Vérification** : copier l'URL dans un autre onglet redonne la même situation.
 
 ## Étape 4 — Mode M'entraîner

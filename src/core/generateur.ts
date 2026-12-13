@@ -9,7 +9,7 @@ import {
   type Expression,
   type Nombre,
 } from './expression';
-import type { Fait, Ligne, Operation, Params, Situation, Solution } from './modele';
+import type { ChampNumerique, Fait, Ligne, Operation, Params, Situation, Solution } from './modele';
 import { rationnel, versTexte } from './rationnel';
 import { choix, creerRng, entier, melange, type Rng } from './rng';
 import { registre } from '../faits/index';
@@ -67,12 +67,17 @@ export function solutionsDeLigne(cible: Nombre, ligne: Ligne, faits: readonly Fa
 export const estPiege = (solutions: readonly Solution[]): boolean =>
   solutions.length > 0 && solutions.every((s) => s.decomposition === null);
 
+/** Champ numérique d'un fait : celui des réglages, sinon celui du niveau. */
+export function champDe(fait: Fait, params: Pick<Params, 'niveau' | 'champs'>): ChampNumerique | undefined {
+  return params.champs?.[fait.id] ?? fait.champParDefaut[params.niveau];
+}
+
 const entierEnNombre = (n: number): Nombre => nombre(rationnel(n));
 
 /** Tire une cible dans le champ d'un des faits actifs. */
 function tirerCible(faits: readonly Fait[], params: Params, rng: Rng): Nombre {
   const fait = choix(rng, faits);
-  const champ = fait.champParDefaut[params.niveau];
+  const champ = champDe(fait, params);
   if (!champ) throw new Error(`Pas de champ pour ${fait.id} en ${params.niveau}`);
   return entierEnNombre(entier(rng, champ.cible.min, champ.cible.max));
 }
@@ -92,7 +97,7 @@ function tirerLignes(
   const vus = new Set<string>();
   const candidats: Nombre[] = [];
   for (const f of faits) {
-    const champ = f.champParDefaut[params.niveau];
+    const champ = champDe(f, params);
     if (!champ || !f.operations.includes(operation)) continue;
     for (const p of f.partenairesFavorables(cible, operation, champ, rng)) {
       const k = versTexte(p.valeur);

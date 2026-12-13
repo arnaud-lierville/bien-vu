@@ -1,0 +1,165 @@
+/* Fenêtre des réglages (enseignant). */
+
+.reglages {
+  width: min(36rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 1rem);
+  padding: 0;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond);
+  color: var(--texte);
+}
+
+.reglages::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.reglages form {
+  display: grid;
+  gap: 0.9rem;
+  padding: var(--espace);
+}
+
+.reglages h2 {
+  margin: 0;
+  font-size: 1.3em;
+}
+
+.reglages .groupe {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reglages legend,
+.reglages summary,
+.reglages .en-ligne > label {
+  margin-bottom: 0.3rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.reglages summary {
+  min-height: var(--cible-tactile);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.reglages summary::before {
+  content: '▸';
+  margin-right: 0.4em;
+}
+
+.reglages details[open] summary::before {
+  content: '▾';
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.choix {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: var(--cible-tactile);
+  cursor: pointer;
+}
+
+.choix input {
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.imposee {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.reglages input.nombre,
+.reglages select {
+  min-height: var(--cible-tactile);
+  width: 5.5em;
+  padding: 0 0.4em;
+  border: 1px solid var(--bordure);
+  border-radius: 0.3em;
+  background: var(--fond);
+  color: var(--texte);
+  font: inherit;
+}
+
+.en-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.en-ligne > label {
+  margin: 0;
+}
+
+.faits {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.operation-titre,
+.champ-titre {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 0.9em;
+}
+
+.champs {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.champ {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: start;
+}
+
+.intervalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+  margin: 0;
+}
+
+.outil.petit {
+  font-size: 0.85em;
+}
+
+.reglages .message:empty {
+  display: none;
+}
+
+.message {
+  margin: 0;
+  color: var(--erreur);
+  font-weight: 700;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.boutons .action {
+  margin: 0;
+  font-size: 1em;
+}

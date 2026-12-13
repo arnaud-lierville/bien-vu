@@ -50,6 +50,8 @@ export type Params = {
   nbLignes: number;
   piege: boolean;
   variante: Variante;
+  /** Champs numériques modifiés, par id de fait (sinon le champ par défaut du niveau). */
+  champs?: Record<string, ChampNumerique>;
 };
 
 export type Ligne = { operation: Operation; partenaire: Nombre };

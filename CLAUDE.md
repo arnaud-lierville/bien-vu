@@ -84,9 +84,9 @@ src/
     textes.ts, etat.ts, routeur.ts, katex.ts
     reglages.ts, projeter.ts, entrainer.ts, imprimer.ts, series.ts
   styles/
-    base.css, themes.css, projeter.css, entrainer.css, impression.css
+    base.css, themes.css, projeter.css, reglages.css, entrainer.css, impression.css
   main.ts
-tests/                # miroir de src/ (core/*.test.ts, faits/*.test.ts)
+tests/                # miroir de src/ (core/, faits/, ui/ pour les fonctions pures)
 ```
 
 ## Modèle
@@ -256,9 +256,17 @@ horizontal de la page (une longue formule KaTeX défile dans son propre bloc), c
 empilées sous 900 px.
 
 ### Réglages (enseignant)
-Niveau → filtre les faits proposés (cases à cocher regroupées par opération) · cible imposée
-ou au hasard · variante · nombre de lignes · piège · champ numérique (avancé, replié) ·
-**Générer** / **Relancer**. L'état complet (params + graine) est encodé dans le hash de l'URL.
+Fenêtre « Réglages » : niveau → filtre les faits proposés (cases à cocher regroupées par
+opération) · cible (« nombre à regarder ») imposée ou au hasard · nombre de calculs (3 à 6) ·
+champ numérique par fait (avancé, replié, « Valeurs par défaut ») · **Générer** (nouvelle
+graine). Variante et piège : ajoutés au panneau quand un déroulé les utilisera. Nombres ≤ 10 000.
+**Relancer** garde les réglages (sauf les partenaires imposés de l'exemple) et change la graine.
+
+L'état complet (params + graine) est dans le hash, lisible et validé à la lecture (toute valeur
+invalide reprend une valeur sûre) ; les champs égaux au défaut du niveau ne sont pas écrits :
+`#/projeter?niveau=C2&faits=dizaine-ajout&cible=6&partenaires=7,18,15,9&lignes=4&graine=178`.
+Sans réglages dans l'URL : l'exemple de référence ; sans graine : une graine est tirée et écrite
+dans l'URL (`history.replaceState`).
 
 ### Projeter — déroulé d'un exercice
 - Deux colonnes **côte à côte** : phase 1 à gauche, phase 2 à droite ; empilées sous 900 px.

@@ -144,3 +144,17 @@ describe('générateur — règles', () => {
     expect(() => generer({ ...paramsParDefaut, faits: [] }, 1)).toThrow();
   });
 });
+
+describe('générateur — champ numérique modifié', () => {
+  it('cible et partenaires restent dans le champ des réglages', () => {
+    const champ = { cible: { min: 7, max: 8 }, partenaire: { min: 20, max: 40 } };
+    for (let g = 1; g <= 100; g++) {
+      const s = generer({ ...paramsParDefaut, champs: { 'dizaine-ajout': champ } }, g);
+      expect([7, 8]).toContain(val(s.cible));
+      for (const l of s.lignes) {
+        expect(val(l.partenaire)).toBeGreaterThanOrEqual(20);
+        expect(val(l.partenaire)).toBeLessThanOrEqual(40);
+      }
+    }
+  });
+});
