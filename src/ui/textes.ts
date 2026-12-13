@@ -14,7 +14,7 @@ export const textes = {
     imprimer: 'Imprimer',
   },
   phase1: {
-    titre: (c: string) => `1. Ce que l'on peut voir dans ${c}`,
+    titre: (c: string) => `Ce que l'on peut voir dans ${c}`,
     suite: '…',
     pasUnCalcul: 'Écris un calcul, pas seulement le nombre',
     doublon: 'Tu as déjà vu cette écriture',
@@ -22,12 +22,14 @@ export const textes = {
   },
   phase2: {
     titre: {
-      '+': (c: string) => `2. Que peut-on voir dans ${c} si on lui ajoute…`,
-      '-': (c: string) => `2. Que peut-on voir dans ${c} si on l'enlève à…`,
-      '×': (c: string) => `2. Que peut-on voir dans ${c} si on le multiplie par…`,
-      '÷': (c: string) => `2. Que peut-on voir dans ${c} si on le divise par…`,
-      de: (c: string) => `2. Que peut-on voir dans ${c} pour calculer ${c} de…`,
+      '+': () => '… si on lui ajoute',
+      '-': () => "… si on l'enlève à",
+      '×': () => '… si on le multiplie par',
+      '÷': () => '… si on le divise par',
+      de: (c: string) => `… pour calculer ${c} de`,
     } satisfies Record<Operation, (c: string) => string>,
+    afficher: 'Afficher la suite',
+    masquer: 'Masquer la suite',
     rienDeSpecial: 'Rien de spécial à voir',
   },
   verdicts: {
@@ -47,8 +49,8 @@ export const textes = {
     pleinEcran: 'Plein écran',
     quitterPleinEcran: 'Quitter le plein écran',
     devoiler: 'Dévoiler',
-    masquer: 'Masquer',
-    aide: '→ ou Espace : dévoiler · ← : masquer · clic : dévoiler un élément',
+    surligner: 'Surligner',
+    aide: '→ ou Espace : dévoiler · ← : masquer · clic : dévoiler, puis surligner',
   },
   theme: {
     auto: 'Thème : auto',

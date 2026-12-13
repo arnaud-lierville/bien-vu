@@ -57,7 +57,8 @@
 /* Côte à côte au-delà de 900 px, empilées en dessous. */
 @media (min-width: 900px) {
   .projection {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    /* La partie 1 prend la place de son titre (sans dépasser 45 %), la partie 2 le reste. */
+    grid-template-columns: fit-content(45%) minmax(0, 1fr);
   }
 }
 
@@ -67,24 +68,47 @@
 
 .phase-titre {
   margin: 0 0 0.6em;
-  font-size: 1em;
+  font-size: 0.85em;
   font-weight: 700;
 }
 
-/* Phase 1 : 5 + 1 · 4 + 2 · 3 + 3 · … */
+/* Phase 1 : écritures en colonne, alignées sur leur signe (sous-grilles). */
 .ecritures {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2em 0;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  column-gap: 0.3em;
+  row-gap: 0.25em;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ecritures li + li::before {
-  content: '·';
-  margin-inline: 0.4em;
+.ecritures li,
+.ecritures .devoilable,
+.ecritures .devoilable .ecriture {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: 0.1em;
+  align-items: baseline;
+}
+
+.ecritures .devoilable .contenu {
+  overflow: visible;
+}
+
+.ecritures .gauche {
+  text-align: right;
+}
+
+.ecritures .entiere {
+  grid-column: 1 / -1;
+}
+
+.ecritures .suite {
+  display: block;
+  padding-left: 0.15em;
   color: var(--texte-doux);
 }
 
@@ -148,13 +172,16 @@
 
 /* --- Éléments à dévoiler ------------------------------------------------------------------- */
 
+[hidden] {
+  display: none !important;
+}
+
 .devoilable {
   max-width: 100%;
   min-height: var(--cible-tactile);
-  padding: 0 0.15em;
+  padding: 0 0.2em;
   border: 0;
-  border-bottom: 0.08em dashed transparent;
-  border-radius: 0.1em;
+  border-radius: 0.25em;
   background: none;
   text-align: left;
   cursor: pointer;
@@ -168,9 +195,10 @@
   vertical-align: bottom;
 }
 
+/* Masqué : une case grise discrète, de la taille du contenu. */
 .devoilable[data-etat='masque'] {
   min-width: 3em;
-  border-bottom-color: var(--bordure);
+  background: var(--masque);
 }
 
 .devoilable[data-etat='masque'] .contenu {
@@ -178,7 +206,30 @@
 }
 
 .devoilable[data-etat='masque']:hover {
-  border-bottom-color: var(--accent);
+  outline: 2px solid var(--bordure);
+}
+
+/* Surligné (clic sur un élément dévoilé). */
+.devoilable.surligne {
+  background: var(--surlignage);
+  color: var(--texte-surligne);
+}
+
+.devoilable.surligne .chaine {
+  color: inherit;
+}
+
+/* Partie 2 masquée : un grand bouton à sa place. */
+.afficher-suite {
+  min-height: var(--cible-tactile);
+  padding: 0.3em 0.9em;
+  border: 2px solid var(--accent);
+  border-radius: var(--rayon);
+  background: var(--fond-outil);
+  color: var(--accent);
+  font-size: 0.8em;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .aide {

@@ -96,3 +96,22 @@ export function versLatex(e: Expression): string {
 export function chaineLatex(etapes: readonly Expression[]): string {
   return etapes.map(versLatex).join(' = ');
 }
+
+/** Découpe une expression à deux opérandes en [gauche, signe, droite] (LaTeX), pour aligner
+ *  des écritures en colonne sur leur signe. null si l'expression n'est pas binaire. */
+export function partiesBinaires(e: Expression): [string, string, string] | null {
+  switch (e.type) {
+    case 'somme':
+      if (e.termes.length !== 2) return null;
+      return [versLatex(e.termes[0] as Expression), '+', versLatex(e.termes[1] as Expression)];
+    case 'produit':
+      if (e.facteurs.length !== 2) return null;
+      return [entourer(e.facteurs[0] as Expression, 2), '\\times', entourer(e.facteurs[1] as Expression, 2)];
+    case 'difference':
+      return [versLatex(e.gauche), '-', entourer(e.droite, 2)];
+    case 'quotient':
+      return [entourer(e.gauche, 2), '\\div', entourer(e.droite, 3)];
+    case 'nombre':
+      return null;
+  }
+}

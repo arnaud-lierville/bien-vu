@@ -28,8 +28,8 @@ Usages : **projection au tableau**, **entraînement autonome** des élèves (sur
 
 | Concept (code) | Texte affiché |
 |---|---|
-| Phase 1 | « 1. Ce que l'on peut voir dans 6 » |
-| Phase 2 (une seule opération) | « 2. Que peut-on voir dans 6 si on lui ajoute… » puis la liste des partenaires |
+| Phase 1 | « Ce que l'on peut voir dans 6 » (écritures en colonne, alignées sur le signe) |
+| Phase 2 (une seule opération) | « … si on lui ajoute » (suite de la phrase de la phase 1 ; « … si on l'enlève à », « … si on le multiplie par »…) puis la liste des partenaires |
 | Phrases par opération | `+` « si on lui ajoute 7 ? » · `−` « si on l'enlève à 43 ? » · `×` « si on le multiplie par 25 ? » · `÷` « si on le divise par 12 ? » · `de` « pour calculer 15 % de 80 ? » |
 | Verdict `judicieuse` | « ✓ Bien vu ! » |
 | Verdict `valide-inutile` | « On voit bien 6, mais ça n'aide pas ici » |
@@ -255,6 +255,11 @@ ou au hasard · variante · nombre de lignes · piège · champ numérique (avan
   plein écran (Fullscreen API).
 - **Dévoilement pas à pas** : `→` / `Espace` dévoile l'élément suivant, `←` masque le dernier ;
   clic sur un élément = le dévoiler seul ; « tout dévoiler » / « tout masquer ».
+- Pas de numérotation « 1. » / « 2. ». La **phase 2 est masquée au départ** : bouton
+  « Afficher la suite » (à tout moment), ou `→` une fois la phase 1 dévoilée.
+- Élément masqué = case grise discrète de la taille du contenu (pas de pointillés).
+- Clic sur un élément masqué = le dévoiler ; clic sur un élément dévoilé = le **surligner**
+  (ou retirer le surlignage). Masquer : `←` ou « Tout masquer ».
 - Phase 2 : chaque ligne se dévoile en **deux temps** (la décomposition, puis la chaîne de
   calcul). Toutes les solutions s'affichent, chacune avec le libellé de son fait.
 - Dans une série : `PageSuivante` / `PagePrécédente` changent de situation.

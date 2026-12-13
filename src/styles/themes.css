@@ -9,6 +9,9 @@
   --bordure: #9a9a9a;
   --focus: #c05f00;
   --succes: #1b7a3a;
+  --masque: #e4e7eb;
+  --surlignage: #ffe866;
+  --texte-surligne: #111111;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,6 +25,9 @@
     --bordure: #6a6a6a;
     --focus: #ffb347;
     --succes: #6fd38f;
+    --masque: #2b2e33;
+    --surlignage: #7a6300;
+    --texte-surligne: #ffffff;
   }
 }
 
@@ -35,4 +41,7 @@
   --bordure: #6a6a6a;
   --focus: #ffb347;
   --succes: #6fd38f;
+  --masque: #2b2e33;
+  --surlignage: #7a6300;
+  --texte-surligne: #ffffff;
 }

@@ -53,3 +53,14 @@ describe('latex', () => {
     expect(chaineLatex([somme(7, 3, 3), somme(10, 3), feuille(13)])).toBe('7 + 3 + 3 = 10 + 3 = 13');
   });
 });
+
+describe('partiesBinaires', () => {
+  it('découpe sur le signe principal', async () => {
+    const { partiesBinaires } = await import('../../src/core/latex');
+    expect(partiesBinaires(somme(5, 1))).toEqual(['5', '+', '1']);
+    expect(partiesBinaires(difference(20, 1))).toEqual(['20', '-', '1']);
+    expect(partiesBinaires(produit(4, somme(1, 2)))).toEqual(['4', '\\times', '\\left(1 + 2\\right)']);
+    expect(partiesBinaires(somme(2, 2, 2))).toBeNull();
+    expect(partiesBinaires(feuille(6))).toBeNull();
+  });
+});
