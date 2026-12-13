@@ -66,6 +66,7 @@ src/
     latex.ts          # Expression -> LaTeX (virgule décimale, ×, ÷, \frac, %, h/min)
     analyseur.ts      # saisie élève (texte) -> Expression | erreur lisible
     jugement.ts       # verdict générique
+    modele.ts         # types partagés (Operation, Niveau, Solution, Fait, Situation…)
     generateur.ts     # Params + graine -> Situation
     ecritures.ts      # phase 1 : écritures attendues d'une cible
   faits/

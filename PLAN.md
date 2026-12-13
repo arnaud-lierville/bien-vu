@@ -11,12 +11,12 @@ Une tranche verticale complète d'abord, puis on élargit. Chaque étape se term
 - **Vérification** : `npm run dev` affiche « Bien vu ! » ; `npm run check` vert.
 
 ## Étape 1 — Cœur du moteur
-- [ ] `rationnel.ts` (opérations, comparaison, normalisation, écriture décimale française)
-- [ ] `rng.ts` (mulberry32 + entier, choix, melange)
-- [ ] `expression.ts` (evaluer, normaliser, egales)
-- [ ] `latex.ts` (virgule décimale, ×, ÷, fractions, %, h/min)
-- [ ] `analyseur.ts` (toutes les saisies listées dans `CLAUDE.md`)
-- [ ] `jugement.ts` (générique)
+- [x] `rationnel.ts` (opérations, comparaison, normalisation, écriture décimale française)
+- [x] `rng.ts` (mulberry32 + entier, choix, melange)
+- [x] `expression.ts` (evaluer, normaliser, egales)
+- [x] `latex.ts` (virgule décimale, ×, ÷, fractions, %, h/min)
+- [x] `analyseur.ts` (toutes les saisies listées dans `CLAUDE.md`)
+- [x] `jugement.ts` (générique)
 - **Vérification** : tests unitaires ; 0,1 + 0,2 = 0,3 exactement ; `4x3`, `0,3+2,3`, `1/2+1/4`,
   `30-1`, `15 %`, `1 h 20` analysés correctement.
 
