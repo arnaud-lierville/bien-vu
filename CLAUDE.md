@@ -9,13 +9,13 @@ L'idée centrale : **ce que l'on peut voir dans un nombre**. Selon le calcul à 
 Exemple de référence (à reproduire à l'identique) :
 
 > **Ce que l'on peut voir dans 6**
-> 6 = 5 + 1 · 6 = 1 + 5 · 6 = 4 + 2 · 6 = 2 + 4 · 6 = 3 + 3 · Rien de spécial à voir
+> 6 = 5 + 1 · 6 = 1 + 5 · 6 = 4 + 2 · 6 = 2 + 4 · 6 = 3 + 3
 >
 > **… si on lui ajoute**
-> 6 + 7 → 3 + 3 + 7 = 3 + 10 = 13
-> 6 + 18 → 4 + 2 + 18 = 4 + 20 = 24
-> 6 + 15 → 1 + 5 + 15 = 1 + 20 = 21
-> 6 + 34 → rien de spécial à voir : 6 + 34 = 40
+> 6 + 7 = 3 + 3 + 7 = 3 + 10 = 13
+> 6 + 18 = 4 + 2 + 18 = 4 + 20 = 24
+> 6 + 15 = 1 + 5 + 15 = 1 + 20 = 21
+> 6 + 9 = 5 + 1 + 9 = 5 + 10 = 15
 
 **L'ordre des termes compte** : la cible est écrite à gauche (6 + 9), et ce qu'on y voit doit
 coller au partenaire. 6 + 9 = 5 + 1 + 9 est judicieux (1 + 9 = 10) ; 1 + 5 + 9 ne l'est pas.
@@ -32,7 +32,7 @@ Usages : **projection au tableau**, **entraînement autonome** des élèves (sur
 
 | Concept (code) | Texte affiché |
 |---|---|
-| Phase 1 | « Ce que l'on peut voir dans 6 » (écritures en colonne, alignées sur le signe) |
+| Phase 1 | « Ce que l'on peut voir dans 6 » (écritures « 6 = 5 + 1 » en colonne, alignées sur le signe) |
 | Phase 2 (une seule opération) | « … si on lui ajoute » (suite de la phrase de la phase 1 ; « … si on l'enlève à », « … si on le multiplie par »…) puis la liste des partenaires |
 | Phrases par opération | `+` « si on lui ajoute 7 ? » · `−` « si on l'enlève à 43 ? » · `×` « si on le multiplie par 25 ? » · `÷` « si on le divise par 12 ? » · `de` « pour calculer 15 % de 80 ? » |
 | Verdict `judicieuse` | « ✓ Bien vu ! » |
@@ -205,7 +205,8 @@ Règles :
    12 × 5 → 2 × 6). Si seuls des faits de la cible sont actifs : variante `operations` si
    plusieurs opérations sont possibles (19 + 47, 63 − 19, 19 × 6 → 20 − 1), sinon la
    répétition de la décomposition est acceptée (seul le calcul change).
-2. **Piège** : si l'option est active, exactement une ligne piège, à une position aléatoire
+2. **Piège** (option désactivée par défaut, inutilisée dans le déroulé actuel de Projeter qui ne
+   propose pas « Rien de spécial à voir ») : si l'option est active, exactement une ligne piège, à une position aléatoire
    (jamais systématiquement la dernière). Une ligne n'est un piège que si **aucun** fait actif
    n'y propose de solution judicieuse (4 + 6 n'est pas un piège si `presque-doubles` est actif :
    6 = 4 + 2).
@@ -229,12 +230,12 @@ Règles :
    - ligne piège → inviter à regarder le calcul tel quel ;
    - sinon → indice propre au fait (« Cherche ce qui manque à 9 pour arriver à la dizaine »).
 5. « Rien de spécial à voir » est un choix comme les autres : judicieux sur une ligne piège,
-   `valide-inutile` (avec suggestion) ailleurs.
+   `valide-inutile` (avec suggestion) ailleurs. (Pas proposé dans le déroulé actuel.)
+6. Plusieurs solutions judicieuses : n'importe laquelle est « Bien vu ! ».
 
 Phase 1 (écritures proposées) : affichées « 6 = 5 + 1 », **ordonnées** (2 + 4 ≠ 4 + 2). Elles
 contiennent toujours les décompositions judicieuses des lignes, complétées par d'autres
-écritures jusqu'à **8 au plus**, dans un **ordre aléatoire**, puis le choix « Rien de spécial à
-voir ». « … » signale qu'il existe d'autres écritures non affichées.
+écritures jusqu'à **8 au plus**, dans un **ordre aléatoire**.
 
 Phase 1 en autonomie : chaque écriture saisie est acceptée si sa valeur égale la cible ;
 doublons signalés (dans le même ordre) ; une écriture juste hors de la liste (ex. 2 + 2 + 2) est
@@ -259,29 +260,35 @@ Niveau → filtre les faits proposés (cases à cocher regroupées par opératio
 ou au hasard · variante · nombre de lignes · piège · champ numérique (avancé, replié) ·
 **Générer** / **Relancer**. L'état complet (params + graine) est encodé dans le hash de l'URL.
 
-### Projeter
+### Projeter — déroulé d'un exercice
 - Deux colonnes **côte à côte** : phase 1 à gauche, phase 2 à droite ; empilées sous 900 px.
+  Pas de numérotation « 1. » / « 2. ».
 - Très gros caractères (taille pilotée par une variable CSS, réglable + / −), fort contraste,
   plein écran (Fullscreen API).
-- **Dévoilement pas à pas** : `→` / `Espace` dévoile l'élément suivant, `←` masque le dernier ;
-  clic sur un élément = le dévoiler seul ; « tout dévoiler » / « tout masquer ».
-- Pas de numérotation « 1. » / « 2. ». La **phase 2 est masquée au départ** : bouton
-  « Afficher la suite » (à tout moment), ou `→` une fois la phase 1 dévoilée.
-- Élément masqué = case grise discrète de la taille du contenu (pas de pointillés).
-- Clic sur un élément masqué = le dévoiler ; clic sur un élément dévoilé = le **surligner**
-  (ou retirer le surlignage). Masquer : `←` ou « Tout masquer ».
-- Phase 2 : chaque ligne s'écrit avec la cible à gauche (« 6 + 9 »). On **choisit une ligne**
-  (clic ou clavier), puis une **écriture de la colonne de gauche** : elle remplace la cible dans
-  la ligne et le verdict s'affiche (avec suggestion si besoin). Chaque ligne a un bouton
-  « Voir la réponse ».
-- Phase 2 au fil des `→` : chaque ligne se dévoile en **deux temps** (la décomposition, puis la chaîne de
-  calcul). Toutes les solutions s'affichent, chacune avec le libellé de son fait.
+- Les **deux parties de la phrase** s'affichent d'emblée : « Ce que l'on peut voir dans 6 » et
+  « … si on lui ajoute ».
+- Colonne de gauche : bouton « Affiche les écritures » → **toutes** les écritures d'un coup
+  (« 6 = 5 + 1 »…, alignées sur le « = »), sans « Rien de spécial à voir ».
+- Colonne de droite : bouton « Affiche un calcul » (grisé tant que les écritures ne sont pas
+  affichées, et tant que le calcul en cours n'est pas terminé) → ajoute une ligne
+  « 6 + 9 = [ ] + 9 ». Les lignes terminées restent affichées.
+- On **glisse** une écriture de gauche dans la case (souris, doigt, stylet) ; la **toucher** (ou
+  `Entrée` au clavier) la pose aussi dans la case du calcul en cours. Une écriture reste
+  disponible après usage.
+  - Elle aide → le calcul se déroule jusqu'au bout : « 6 + 9 = 5 + 1 + 9 = 5 + 10 = 15 ✓ Bien vu ! ».
+  - Sinon → l'essai reste dans la case (en rouge) avec le message « On voit bien 6, mais ça
+    n'aide pas ici » et une suggestion (ordre ou indice du fait) ; on réessaie.
+- Chaque calcul en cours a un bouton « Voir la réponse » (toutes les solutions, avec le libellé
+  de leur fait si plusieurs faits sont actifs) : il termine la ligne.
+- Fini quand tous les calculs sont faits : « Bien vu ! Exercice terminé. » + « Nouvel exercice ».
+- Outils : Relancer, Recommencer (même exercice), Exemple, A− / A+, plein écran, thème.
+  Clavier : `→` = étape suivante (les écritures, puis un calcul), `+` / `−` = taille.
 - Dans une série : `PageSuivante` / `PagePrécédente` changent de situation.
 
 ### M'entraîner
-Mêmes deux colonnes. Pour chaque ligne, l'élève peut **choisir** une écriture de la colonne de
-gauche **ou taper** sa propre décomposition. Saisie clavier (ordinateur), validation à `Entrée`, verdict immédiat
-avec les trois messages ci-dessus, puis « Voir les corrections ». Pas de score ni de chrono.
+Même déroulé que Projeter. En plus de glisser / toucher une écriture, l'élève peut **taper** sa
+propre décomposition dans la case (validation à `Entrée`, messages d'erreur de saisie). Pas de
+score ni de chrono.
 
 ### Imprimer
 Fiche élève A4 (titre, consignes, pointillés de réponse) ; corrigé optionnel sur page séparée ;

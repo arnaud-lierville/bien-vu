@@ -23,10 +23,12 @@ Une tranche verticale complète d'abord, puis on élargit. Chaque étape se term
 ## Étape 2 — Premier fait + mode Projeter
 - [x] Fait `dizaine-ajout` + tests
 - [x] `ecritures.ts` + `generateur.ts` (variété, piège, déterminisme)
-- [x] Mode **Projeter** : deux colonnes, dévoilement pas à pas, dévoilement en deux temps,
+- [x] Mode **Projeter** : deux colonnes,
       plein écran, taille du texte réglable, thèmes clair/sombre
-- **Vérification** : l'exemple de référence (6 ; 7, 18, 15, 34) s'affiche et se dévoile
-  exactement comme dans `CLAUDE.md`.
+- [x] Déroulé d'un exercice : écritures d'un coup, « Affiche un calcul », glisser / toucher une
+      écriture dans la case, verdict et suggestion, « Voir la réponse », fin d'exercice
+- **Vérification** : l'exemple de référence (6 ; 7, 18, 15, 9) se déroule exactement comme dans
+  `CLAUDE.md`.
 
 ## Étape 3 — Réglages et URL
 - [ ] Panneau de réglages (niveau, faits, cible, variante, nombre de lignes, piège, champ)
@@ -35,7 +37,7 @@ Une tranche verticale complète d'abord, puis on élargit. Chaque étape se term
 
 ## Étape 4 — Mode M'entraîner
 - [ ] Phase 1 : saisie, validation, doublons, « autre écriture », « voir toutes les écritures »
-- [ ] Phase 2 : saisie, trois verdicts, bouton « Rien de spécial à voir », corrections
+- [ ] Phase 2 : même déroulé que Projeter + saisie au clavier dans la case, verdicts, corrections
 - [ ] `aria-live` sur les verdicts
 - **Vérification** : parcours élève complet au clavier sur l'exemple de référence.
 

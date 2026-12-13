@@ -1,11 +1,11 @@
-// Mode Projeter : deux colonnes, dévoilement pas à pas, choix d'une écriture pour une ligne,
-// plein écran, taille réglable.
+// Mode Projeter : les deux parties de la phrase, les écritures de la cible (à gauche), puis les
+// calculs un par un (à droite). On glisse (ou on touche) une écriture pour la mettre dans la case
+// du calcul en cours : si elle aide, le calcul se déroule jusqu'au bout, sinon un message s'affiche.
 
-import { feuille } from '../core/expression';
+import { feuille, type Expression } from '../core/expression';
 import { chaineLatex, versLatex } from '../core/latex';
 import { enonceLigne, faitsActifs, solutionsDeLigne } from '../core/generateur';
-import { toutesLesEcritures } from '../core/ecritures';
-import { jugerChoix, type Choix, type JugementVerdict } from '../core/jugement';
+import { jugerChoix, type JugementVerdict } from '../core/jugement';
 import type { Ligne, Situation, Solution } from '../core/modele';
 import { trouverFait } from '../faits/index';
 import {
@@ -50,133 +50,17 @@ function bouton(libelle: string, action: () => void, aide?: string, classe = 'ou
   return b;
 }
 
-// --- Dévoilement pas à pas ------------------------------------------------------------------
-
-/**
- * Un groupe est soit un bouton à dévoiler, soit une zone pilotée par un rappel.
- * Un clic sur un bouton masqué le dévoile ; sur un bouton dévoilé, il le surligne (ou non).
- * `avantClic` permet d'intercepter le clic (choix d'une écriture pour la ligne active).
- */
-type Groupe = { boutons: HTMLButtonElement[]; rappel?: (visible: boolean) => void };
-
-class Devoilement {
-  private readonly groupes: Groupe[] = [];
-  private readonly historique: number[] = [];
-
-  zone(rappel: (visible: boolean) => void): number {
-    this.groupes.push({ boutons: [], rappel });
-    rappel(false);
-    return this.groupes.length - 1;
-  }
-
-  element(contenu: HTMLElement, avantClic?: (i: number) => boolean): { bouton: HTMLButtonElement; index: number } {
-    const i = this.groupes.push({ boutons: [] }) - 1;
-    const b = el('button', 'devoilable', [contenu]);
-    b.type = 'button';
-    contenu.classList.add('contenu');
-    b.addEventListener('click', () => {
-      if (avantClic?.(i)) return;
-      if (this.estDevoile(i)) this.surligner(b, b.getAttribute('aria-pressed') !== 'true');
-      else this.basculer(i);
-    });
-    this.groupes[i]?.boutons.push(b);
-    this.appliquer(b, false);
-    return { bouton: b, index: i };
-  }
-
-  estDevoile(i: number): boolean {
-    return this.historique.includes(i);
-  }
-
-  private surligner(b: HTMLButtonElement, oui: boolean): void {
-    b.classList.toggle('surligne', oui);
-    b.setAttribute('aria-pressed', String(oui));
-  }
-
-  private appliquer(b: HTMLButtonElement, visible: boolean): void {
-    b.dataset.etat = visible ? 'visible' : 'masque';
-    if (visible) {
-      b.removeAttribute('aria-label');
-      if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false');
-      b.title = textes.projeter.surligner;
-    } else {
-      b.setAttribute('aria-label', textes.projeter.devoiler);
-      b.removeAttribute('aria-pressed');
-      b.classList.remove('surligne');
-      b.title = textes.projeter.devoiler;
-    }
-  }
-
-  private afficher(i: number, visible: boolean): void {
-    const g = this.groupes[i];
-    if (!g) return;
-    for (const b of g.boutons) this.appliquer(b, visible);
-    g.rappel?.(visible);
-  }
-
-  devoiler(i: number): void {
-    if (!this.estDevoile(i)) this.basculer(i);
-  }
-
-  masquer(i: number): void {
-    if (this.estDevoile(i)) this.basculer(i);
-  }
-
-  basculer(i: number): void {
-    if (this.estDevoile(i)) {
-      this.historique.splice(this.historique.indexOf(i), 1);
-      this.afficher(i, false);
-    } else {
-      this.historique.push(i);
-      this.afficher(i, true);
-    }
-  }
-
-  /** Masque le groupe i et tous ceux qui le suivent dans l'ordre de construction. */
-  masquerAPartirDe(i: number): void {
-    for (const k of [...this.historique]) if (k >= i) this.basculer(k);
-  }
-
-  suivant(): void {
-    const i = this.groupes.findIndex((_, k) => !this.estDevoile(k));
-    if (i >= 0) this.basculer(i);
-  }
-
-  precedent(): void {
-    const i = this.historique.at(-1);
-    if (i !== undefined) this.basculer(i);
-  }
-
-  tout(visible: boolean): void {
-    this.historique.length = 0;
-    this.groupes.forEach((_, i) => {
-      if (visible) this.historique.push(i);
-      this.afficher(i, visible);
-    });
-  }
-}
-
 // --- Rendu d'une ligne -----------------------------------------------------------------------
 
-/** Ce qui entoure la cible dans l'énoncé : 6 + 9 -> [cible] « + 9 ». */
-function gabarit(ligne: Ligne): { avant: string; apres: string } {
+/** Ce qui suit la cible dans l'énoncé : 6 + 9 -> « + 9 ». */
+function apresCible(ligne: Ligne): string {
   const a = versLatex(feuille(ligne.partenaire));
   switch (ligne.operation) {
     case '+':
-      return { avant: '', apres: `{}+ ${a}` };
+      return `{}+ ${a}`;
     default:
-      return { avant: '', apres: '' };
+      return '';
   }
-}
-
-/** « [5 + 1] + 9 » : ce qu'on voit, à la place de la cible. */
-function ligneAvecVue(ligne: Ligne, vue: HTMLElement): HTMLElement {
-  const { avant, apres } = gabarit(ligne);
-  const e = el('span', 'avec-vue');
-  if (avant) e.append(html('span', '', katex(avant)));
-  e.append(vue);
-  if (apres) e.append(html('span', '', katex(apres)));
-  return e;
 }
 
 /** Suite de la chaîne après la première étape : « = 5 + 10 = 15 ». */
@@ -194,203 +78,234 @@ function texteSuggestion(j: JugementVerdict, ligne: Ligne): string {
   return indice ? indice(katex(versLatex(feuille(ligne.partenaire)))) : textes.suggestions.parDefaut;
 }
 
+/** État d'un calcul affiché. */
 type EtatLigne = {
   ligne: Ligne;
   solutions: Solution[];
-  choix: Choix | null;
-  jugement: JugementVerdict | null;
-  /** Réponse dévoilée : 0 rien, 1 ce qu'on voit, 2 ce qu'on voit + le calcul. */
-  etape: 0 | 1 | 2;
-  groupes: [number, number];
+  /** Dernier essai (l'écriture mise dans la case) et son verdict. */
+  essai: { expression: Expression; jugement: JugementVerdict } | null;
+  /** Terminé : réussi par l'élève, ou réponse montrée. */
+  fini: 'reussi' | 'montre' | null;
   li: HTMLLIElement;
-  enonce: HTMLButtonElement;
-  reponse: HTMLDivElement;
-  voir: HTMLButtonElement;
 };
 
 // --- Vue complète ----------------------------------------------------------------------------
 
 /** Affiche la situation dans `racine`. Renvoie une fonction de nettoyage. */
 export function afficherProjeter(racine: HTMLElement, situation: Situation, actions: Actions): () => void {
-  const d = new Devoilement();
   const faits = faitsActifs(situation.params);
   const avecLibelle = faits.length > 1;
   const cibleHtml = katex(versLatex(feuille(situation.cible)));
   const lignes: EtatLigne[] = [];
-  let active: EtatLigne | null = null;
-  let groupePhase2 = -1;
+  let ecrituresVisibles = false;
+  let fantome: HTMLElement | null = null;
 
-  function activer(l: EtatLigne | null): void {
-    active = l;
-    for (const x of lignes) {
-      const oui = x === l;
-      x.li.classList.toggle('active', oui);
-      x.enonce.setAttribute('aria-pressed', String(oui));
-    }
-  }
+  /** Le calcul en cours : le dernier affiché, s'il n'est pas terminé. */
+  const enCours = (): EtatLigne | null => {
+    const l = lignes.at(-1);
+    return l && !l.fini ? l : null;
+  };
+  const exerciceFini = () => lignes.length === situation.lignes.length && lignes.every((l) => l.fini);
 
-  /** Choix d'une écriture (ou de « Rien de spécial ») pour la ligne active. */
-  function choisir(choix: Choix): boolean {
-    if (!active || !d.estDevoile(groupePhase2)) return false;
-    const l = active;
-    l.choix = choix;
-    l.jugement = jugerChoix(choix, situation.cible, l.solutions);
-    d.masquer(l.groupes[1]);
-    d.masquer(l.groupes[0]);
-    rendreLigne(l);
-    activer(lignes.find((x) => x !== l && x.choix === null && x.etape === 0) ?? null);
-    return true;
-  }
-
-  function rendreLigne(l: EtatLigne): void {
-    const morceaux: HTMLElement[] = [];
-    if (l.etape > 0) {
-      // Réponse attendue : toutes les solutions.
-      for (const s of l.solutions) {
-        const ligneSol = el('div', 'solution');
-        if (s.decomposition === null) {
-          ligneSol.append(el('span', 'piege', [textes.phase2.rienDeSpecial]));
-          if (l.etape === 2) ligneSol.append(html('span', 'chaine', ` : ${katex(chaineLatex(s.chaine))}`));
-        } else {
-          ligneSol.append(ligneAvecVue(l.ligne, html('span', 'vue', katex(versLatex(s.decomposition)))));
-          if (l.etape === 2) ligneSol.append(html('span', 'chaine', suiteChaine(s)));
-          if (avecLibelle) ligneSol.append(el('span', 'libelle', [trouverFait(s.fait)?.libelle ?? s.fait]));
-        }
-        morceaux.push(ligneSol);
-      }
-    } else if (l.choix && l.jugement) {
-      // Essai : l'écriture choisie, et le verdict.
-      const j = l.jugement;
-      const ligneChoix = el('div', 'solution');
-      const sol = j.verdict === 'judicieuse' ? j.solutions[0] : undefined;
-      if (l.choix.type === 'rien') {
-        ligneChoix.append(el('span', 'piege', [textes.phase2.rienDeSpecial]));
-        if (sol) ligneChoix.append(html('span', 'chaine', ` : ${katex(chaineLatex(sol.chaine))}`));
-      } else {
-        ligneChoix.append(ligneAvecVue(l.ligne, html('span', 'vue', katex(versLatex(l.choix.expression)))));
-        if (sol) ligneChoix.append(html('span', 'chaine', suiteChaine(sol)));
-      }
-      morceaux.push(ligneChoix);
-      const verdict = el('p', `verdict verdict-${j.verdict}`);
-      verdict.innerHTML =
-        j.verdict === 'judicieuse'
-          ? textes.verdicts.judicieuse
-          : j.verdict === 'fausse'
-            ? textes.verdicts.fausse(cibleHtml)
-            : textes.verdicts.valideInutile(cibleHtml);
-      const suggestion = texteSuggestion(j, l.ligne);
-      if (suggestion) verdict.append(el('br'), html('span', 'suggestion', suggestion));
-      morceaux.push(verdict);
-    } else {
-      // Pas encore de réponse : une case vide à la place de la cible.
-      morceaux.push(el('div', 'solution', [ligneAvecVue(l.ligne, el('span', 'vue vide'))]));
-    }
-    l.reponse.replaceChildren(...morceaux);
-    l.voir.textContent = l.etape === 2 ? textes.phase2.masquerReponse : textes.phase2.voirReponse;
-    l.voir.setAttribute('aria-expanded', String(l.etape === 2));
-  }
-
-  // ----- Colonne de gauche : 6 = 5 + 1, …, Rien de spécial à voir.
+  // ----- Colonne de gauche : « Ce que l'on peut voir dans 6 », puis 6 = 5 + 1, …
   const titre1 = html('h2', 'phase-titre', textes.phase1.titre(cibleHtml));
   const liste = el('ul', 'ecritures');
-  const choixDepuisListe = (choix: Choix) => (i: number) => {
-    if (!choisir(choix)) return false;
-    d.devoiler(i);
-    return true;
-  };
+  liste.hidden = true;
+  liste.setAttribute('aria-label', textes.projeter.aideEcriture);
+  const boutonEcritures = bouton(textes.projeter.afficherEcritures, () => montrerEcritures(), undefined, 'action');
+  const phase1 = el('section', 'phase phase1', [titre1, boutonEcritures, liste]);
+
+  // ----- Colonne de droite : « … si on lui ajoute », puis les calculs un par un.
+  const operation = situation.lignes[0]?.operation ?? '+';
+  const titre2 = html('h2', 'phase-titre', textes.phase2.titre[operation](cibleHtml));
+  const listeLignes = el('ol', 'lignes');
+  const boutonCalcul = bouton(textes.projeter.afficherCalcul, () => afficherCalcul(), undefined, 'action');
+  const fin = el('div', 'fin');
+  fin.setAttribute('aria-live', 'polite');
+  const phase2 = el('section', 'phase phase2', [titre2, listeLignes, boutonCalcul, fin]);
+
+  const projection = el('main', 'projection', [phase1, phase2]);
+  projection.id = 'contenu';
+
   for (const e of situation.ecritures) {
-    const contenu = el('span', 'ecriture', [
+    const b = el('button', 'ecriture', [
       html('span', 'gauche', cibleHtml),
       html('span', 'signe', katex('{}={}')),
       html('span', 'droite', katex(versLatex(e))),
     ]);
-    const r = d.element(contenu, choixDepuisListe({ type: 'ecriture', expression: e }));
-    liste.append(el('li', '', [r.bouton]));
+    b.type = 'button';
+    b.title = textes.projeter.aideEcriture;
+    brancherGlisser(b, e);
+    liste.append(el('li', '', [b]));
   }
-  if (toutesLesEcritures(situation.cible, faits).length > situation.ecritures.length) {
-    liste.append(el('li', 'suite', [textes.phase1.suite]));
+
+  function montrerEcritures(): void {
+    ecrituresVisibles = true;
+    liste.hidden = false;
+    boutonEcritures.hidden = true;
+    majBoutons();
   }
-  const rien = d.element(el('span', 'rien', [textes.phase2.rienDeSpecial]), choixDepuisListe({ type: 'rien' }));
-  const choixRien = el('p', 'choix-rien', [rien.bouton]);
-  const phase1 = el('section', 'phase phase1', [titre1, liste, choixRien]);
 
-  // ----- Colonne de droite : masquée au départ.
-  const operation = situation.lignes[0]?.operation ?? '+';
-  const titre2 = html('h2', 'phase-titre', textes.phase2.titre[operation](cibleHtml));
-  const listeLignes = el('ol', 'lignes');
-  const contenu2 = el('div', 'phase-contenu', [titre2, listeLignes]);
-  const afficherSuite = el('button', 'afficher-suite', [textes.phase2.afficher]);
-  afficherSuite.type = 'button';
-  const phase2 = el('section', 'phase phase2', [afficherSuite, contenu2]);
-  const basculerPhase2 = () => {
-    if (d.estDevoile(groupePhase2)) d.masquerAPartirDe(groupePhase2);
-    else d.basculer(groupePhase2);
-  };
-  const boutonSuite = bouton(textes.phase2.afficher, basculerPhase2);
-  afficherSuite.addEventListener('click', basculerPhase2);
-  groupePhase2 = d.zone((visible) => {
-    contenu2.hidden = !visible;
-    afficherSuite.hidden = visible;
-    boutonSuite.textContent = visible ? textes.phase2.masquer : textes.phase2.afficher;
-    boutonSuite.setAttribute('aria-expanded', String(visible));
-    if (!visible) activer(null);
-  });
-
-  for (const ligne of situation.lignes) {
-    const enonce = el('button', 'enonce');
-    enonce.type = 'button';
-    enonce.innerHTML = katex(versLatex(enonceLigne(situation.cible, ligne)));
-    enonce.title = textes.phase2.choisirLigne;
-    enonce.setAttribute('aria-pressed', 'false');
-    const fleche = el('span', 'fleche', ['→']);
-    fleche.setAttribute('aria-hidden', 'true');
-    const reponse = el('div', 'reponse');
-    reponse.setAttribute('aria-live', 'polite');
-    const voir = bouton(textes.phase2.voirReponse, () => {}, undefined, 'voir-reponse');
-    const li = el('li', 'ligne', [enonce, fleche, reponse, voir]);
-    listeLignes.append(li);
-
+  function afficherCalcul(): void {
+    if (!ecrituresVisibles || enCours()) return;
+    const ligne = situation.lignes[lignes.length];
+    if (!ligne) return;
+    const li = el('li', 'ligne');
     const etat: EtatLigne = {
       ligne,
       solutions: solutionsDeLigne(situation.cible, ligne, faits),
-      choix: null,
-      jugement: null,
-      etape: 0,
-      groupes: [0, 0],
+      essai: null,
+      fini: null,
       li,
-      enonce,
-      reponse,
-      voir,
     };
-    let pret = false;
-    // Deux temps au fil des → : ce qu'on voit, puis le calcul.
-    const g1 = d.zone((v) => {
-      etat.etape = v ? (etat.etape === 2 ? 2 : 1) : 0;
-      if (pret) rendreLigne(etat);
-    });
-    const g2 = d.zone((v) => {
-      if (v) etat.etape = 2;
-      else if (etat.etape === 2) etat.etape = d.estDevoile(g1) ? 1 : 0;
-      if (pret) rendreLigne(etat);
-    });
-    etat.groupes = [g1, g2];
-    enonce.addEventListener('click', () => activer(active === etat ? null : etat));
-    voir.addEventListener('click', () => {
-      if (etat.etape === 2) {
-        d.masquer(g2);
-        d.masquer(g1);
-      } else {
-        d.devoiler(g1);
-        d.devoiler(g2);
-      }
-    });
     lignes.push(etat);
-    pret = true;
+    listeLignes.append(li);
     rendreLigne(etat);
+    majBoutons();
   }
 
-  const projection = el('main', 'projection', [phase1, phase2]);
-  projection.id = 'contenu';
+  /** Met une écriture dans la case du calcul en cours. */
+  function poser(expression: Expression): void {
+    const l = enCours();
+    if (!l) return;
+    const jugement = jugerChoix({ type: 'ecriture', expression }, situation.cible, l.solutions);
+    l.essai = { expression, jugement };
+    if (jugement.verdict === 'judicieuse') l.fini = 'reussi';
+    rendreLigne(l);
+    majBoutons();
+  }
+
+  function montrerReponse(l: EtatLigne): void {
+    l.fini = 'montre';
+    rendreLigne(l);
+    majBoutons();
+  }
+
+  function rendreLigne(l: EtatLigne): void {
+    const enonce = () =>
+      html('span', 'enonce', katex(`${versLatex(enonceLigne(situation.cible, l.ligne))} =`));
+    const apres = apresCible(l.ligne);
+    /** « [5 + 1] + 9 » : ce qu'on voit, à la place de la cible. */
+    const avecVue = (vue: HTMLElement) => {
+      const e = el('span', 'avec-vue', [vue]);
+      if (apres) e.append(html('span', '', katex(apres)));
+      return e;
+    };
+    const vueDe = (expr: Expression) => html('span', 'vue', katex(versLatex(expr)));
+    const morceaux: HTMLElement[] = [];
+
+    if (l.fini) {
+      // Réussi : le calcul de l'élève jusqu'au bout. Montré : toutes les solutions.
+      const sols = l.fini === 'reussi' && l.essai ? l.essai.jugement.solutions.slice(0, 1) : l.solutions;
+      for (const s of sols) {
+        if (!s.decomposition) continue;
+        const calcul = el('div', 'calcul', [
+          enonce(),
+          avecVue(vueDe(s.decomposition)),
+          html('span', 'chaine', suiteChaine(s)),
+        ]);
+        if (avecLibelle) calcul.append(el('span', 'libelle', [trouverFait(s.fait)?.libelle ?? s.fait]));
+        morceaux.push(calcul);
+      }
+      if (l.fini === 'reussi') {
+        morceaux.push(el('p', 'verdict verdict-judicieuse', [textes.verdicts.judicieuse]));
+      }
+    } else {
+      // En cours : une case à remplir (avec le dernier essai s'il n'a pas aidé).
+      const case_ = l.essai ? vueDe(l.essai.expression) : el('span', 'vue vide');
+      case_.classList.add('case');
+      if (l.essai) case_.classList.add('essai-rate');
+      case_.setAttribute('aria-label', textes.projeter.case);
+      morceaux.push(el('div', 'calcul', [enonce(), avecVue(case_)]));
+      if (l.essai) {
+        const j = l.essai.jugement;
+        const verdict = el('p', `verdict verdict-${j.verdict}`);
+        verdict.innerHTML =
+          j.verdict === 'fausse' ? textes.verdicts.fausse(cibleHtml) : textes.verdicts.valideInutile(cibleHtml);
+        const suggestion = texteSuggestion(j, l.ligne);
+        if (suggestion) verdict.append(el('br'), html('span', 'suggestion', suggestion));
+        morceaux.push(verdict);
+      }
+    }
+
+    const corps = el('div', 'corps', morceaux);
+    corps.setAttribute('aria-live', 'polite');
+    l.li.replaceChildren(corps);
+    if (!l.fini) {
+      l.li.append(bouton(textes.projeter.voirReponse, () => montrerReponse(l), undefined, 'voir-reponse'));
+    }
+    l.li.classList.toggle('en-cours', !l.fini);
+  }
+
+  function majBoutons(): void {
+    const reste = situation.lignes.length - lignes.length;
+    const bloque = !ecrituresVisibles ? textes.projeter.dabordEcritures : enCours() ? textes.projeter.dabordCalcul : '';
+    boutonCalcul.hidden = reste === 0;
+    boutonCalcul.disabled = bloque !== '';
+    boutonCalcul.title = bloque;
+    boutonCalcul.textContent = textes.projeter.afficherCalculReste(reste);
+    if (exerciceFini()) {
+      fin.replaceChildren(
+        el('p', 'bravo', [textes.projeter.termine]),
+        bouton(textes.projeter.nouvelExercice, actions.relancer, undefined, 'action'),
+      );
+    } else {
+      fin.replaceChildren();
+    }
+  }
+
+  // ----- Glisser une écriture (souris, doigt, stylet) ; un simple clic la pose aussi.
+  function brancherGlisser(b: HTMLButtonElement, e: Expression): void {
+    let depart: { x: number; y: number; id: number } | null = null;
+    let glisse = false;
+    /** La ligne en cours, si le point (x, y) est dessus. */
+    const sousLePoint = (x: number, y: number) => {
+      const l = enCours();
+      const sous = document.elementFromPoint(x, y);
+      return l && sous && l.li.contains(sous) ? l : null;
+    };
+    b.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      depart = { x: ev.clientX, y: ev.clientY, id: ev.pointerId };
+      glisse = false;
+    });
+    b.addEventListener('pointermove', (ev) => {
+      if (!depart || ev.pointerId !== depart.id) return;
+      if (!glisse && Math.hypot(ev.clientX - depart.x, ev.clientY - depart.y) > 6) {
+        glisse = true;
+        b.setPointerCapture(ev.pointerId);
+        fantome = html('div', 'fantome', katex(versLatex(e)));
+        fantome.setAttribute('aria-hidden', 'true');
+        projection.append(fantome);
+        b.classList.add('saisie');
+      }
+      if (glisse && fantome) {
+        fantome.style.translate = `${ev.clientX}px ${ev.clientY}px`;
+        enCours()?.li.classList.toggle('survol', sousLePoint(ev.clientX, ev.clientY) !== null);
+      }
+    });
+    const finir = (ev: PointerEvent, deposer: boolean) => {
+      if (!depart || ev.pointerId !== depart.id) return;
+      depart = null;
+      if (!glisse) return;
+      fantome?.remove();
+      fantome = null;
+      b.classList.remove('saisie');
+      for (const l of lignes) l.li.classList.remove('survol');
+      if (deposer && sousLePoint(ev.clientX, ev.clientY)) poser(e);
+    };
+    b.addEventListener('pointerup', (ev) => finir(ev, true));
+    b.addEventListener('pointercancel', (ev) => finir(ev, false));
+    b.addEventListener('click', () => {
+      // Après un glisser, le navigateur envoie aussi un clic : on l'ignore.
+      if (glisse) {
+        glisse = false;
+        return;
+      }
+      poser(e);
+    });
+  }
+
   let echelle = lireEchelle();
   const appliquerEchelle = (e: number) => {
     echelle = enregistrerEchelle(e);
@@ -416,19 +331,19 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
   };
   document.addEventListener('fullscreenchange', majPleinEcran);
 
+  const recommencer = () => {
+    lignes.length = 0;
+    listeLignes.replaceChildren();
+    ecrituresVisibles = false;
+    liste.hidden = true;
+    boutonEcritures.hidden = false;
+    majBoutons();
+  };
+
   const outils = el('div', 'outils', [
     bouton(textes.projeter.relancer, actions.relancer),
+    bouton(textes.projeter.recommencer, recommencer),
     bouton(textes.projeter.exemple, actions.exemple),
-    boutonSuite,
-    bouton(textes.projeter.toutDevoiler, () => d.tout(true)),
-    bouton(textes.projeter.toutMasquer, () => {
-      d.tout(false);
-      for (const l of lignes) {
-        l.choix = null;
-        l.jugement = null;
-        rendreLigne(l);
-      }
-    }),
     bouton(textes.projeter.plusPetit, () => appliquerEchelle(echelle - PAS_ECHELLE), textes.projeter.plusPetitAide),
     bouton(textes.projeter.plusGrand, () => appliquerEchelle(echelle + PAS_ECHELLE), textes.projeter.plusGrandAide),
     ...(document.fullscreenEnabled ? [boutonPleinEcran] : []),
@@ -440,24 +355,18 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
   const entete = el('header', 'barre', [el('p', 'marque', [textes.titre]), outils]);
   const aide = el('p', 'aide', [textes.projeter.aide]);
   racine.replaceChildren(entete, projection, aide);
+  majBoutons();
 
-  // ----- Clavier : → / Espace dévoilent, ← masque, + / − règlent la taille, Échap désélectionne.
+  // ----- Clavier : → étape suivante (les écritures, puis un calcul), + / − règlent la taille.
   const estSaisie = (t: EventTarget | null) =>
     t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement;
   const touche = (ev: KeyboardEvent) => {
     if (ev.altKey || ev.ctrlKey || ev.metaKey || estSaisie(ev.target)) return;
     switch (ev.key) {
       case 'ArrowRight':
-      case ' ':
         ev.preventDefault();
-        d.suivant();
-        break;
-      case 'ArrowLeft':
-        ev.preventDefault();
-        d.precedent();
-        break;
-      case 'Escape':
-        activer(null);
+        if (!ecrituresVisibles) montrerEcritures();
+        else afficherCalcul();
         break;
       case '+':
       case '=':
@@ -468,16 +377,11 @@ export function afficherProjeter(racine: HTMLElement, situation: Situation, acti
         break;
     }
   };
-  // Empêche l'Espace d'activer aussi le bouton qui a le focus (Firefox le fait au relâchement).
-  const relache = (ev: KeyboardEvent) => {
-    if (ev.key === ' ' && !estSaisie(ev.target)) ev.preventDefault();
-  };
   document.addEventListener('keydown', touche);
-  document.addEventListener('keyup', relache);
 
   return () => {
     document.removeEventListener('keydown', touche);
-    document.removeEventListener('keyup', relache);
     document.removeEventListener('fullscreenchange', majPleinEcran);
+    fantome?.remove();
   };
 }

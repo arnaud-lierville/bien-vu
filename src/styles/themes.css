@@ -9,6 +9,7 @@
   --bordure: #9a9a9a;
   --focus: #c05f00;
   --succes: #1b7a3a;
+  --erreur: #b3261e;
   --masque: #e4e7eb;
   --surlignage: #ffe866;
   --texte-surligne: #111111;
@@ -25,6 +26,7 @@
     --bordure: #6a6a6a;
     --focus: #ffb347;
     --succes: #6fd38f;
+    --erreur: #ff8a80;
     --masque: #2b2e33;
     --surlignage: #7a6300;
     --texte-surligne: #ffffff;
@@ -41,6 +43,7 @@
   --bordure: #6a6a6a;
   --focus: #ffb347;
   --succes: #6fd38f;
+  --erreur: #ff8a80;
   --masque: #2b2e33;
   --surlignage: #7a6300;
   --texte-surligne: #ffffff;

@@ -21,24 +21,24 @@ const solutions = (s: Situation) => {
 };
 
 describe('générateur — exemple de référence', () => {
-  it('6 ; 7, 18, 15, 34 et la phase 1 dans l’ordre de l’exemple (graine 178)', () => {
+  it('6 ; 7, 18, 15, 9 et la phase 1 dans l’ordre de l’exemple (graine 178)', () => {
     const s = generer(paramsReference, 178);
     expect(val(s.cible)).toBe(6);
-    expect(s.lignes.map((l) => val(l.partenaire))).toEqual([7, 18, 15, 34]);
+    expect(s.lignes.map((l) => val(l.partenaire))).toEqual([7, 18, 15, 9]);
     expect(s.lignes.every((l) => l.operation === '+')).toBe(true);
     expect(s.ecritures.map(versLatex)).toEqual(['5 + 1', '1 + 5', '4 + 2', '2 + 4', '3 + 3']);
     expect(s.lignes.map((l) => versLatex(enonceLigne(s.cible, l)))).toEqual([
       '6 + 7',
       '6 + 18',
       '6 + 15',
-      '6 + 34',
+      '6 + 9',
     ]);
     const sols = solutions(s);
     expect(sols.map((x) => (x[0]?.decomposition ? versLatex(x[0].decomposition) : null))).toEqual([
       '3 + 3',
       '4 + 2',
       '1 + 5',
-      null,
+      '5 + 1',
     ]);
   });
 });
@@ -54,7 +54,7 @@ describe('générateur — règles', () => {
   it('nombre de lignes, exactement un piège, pas de partenaire répété, pas de ligne vide', () => {
     for (const nbLignes of [3, 4, 5, 6]) {
       for (const g of graines.slice(0, 50)) {
-        const s = generer({ ...paramsParDefaut, nbLignes }, g);
+        const s = generer({ ...paramsParDefaut, nbLignes, piege: true }, g);
         expect(s.lignes).toHaveLength(nbLignes);
         const sols = solutions(s);
         expect(sols.every((x) => x.length > 0)).toBe(true);
@@ -75,7 +75,7 @@ describe('générateur — règles', () => {
   it('le piège n’est pas systématiquement à la dernière place', () => {
     const positions = new Set<number>();
     for (const g of graines) {
-      const s = generer(paramsParDefaut, g);
+      const s = generer({ ...paramsParDefaut, piege: true }, g);
       positions.add(solutions(s).findIndex(estPiege));
     }
     expect(positions.size).toBeGreaterThan(2);

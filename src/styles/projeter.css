@@ -72,6 +72,31 @@
   font-weight: 700;
 }
 
+/* Grands boutons d'étape : « Affiche les écritures », « Affiche un calcul », « Nouvel exercice ». */
+.action {
+  min-height: var(--cible-tactile);
+  margin-top: 0.4em;
+  padding: 0.3em 0.9em;
+  border: 2px solid var(--accent);
+  border-radius: var(--rayon);
+  background: var(--fond-outil);
+  color: var(--accent);
+  font-size: 0.7em;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.action:disabled {
+  border-color: var(--bordure);
+  color: var(--texte-doux);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+[hidden] {
+  display: none !important;
+}
+
 /* Phase 1 : écritures en colonne, alignées sur leur signe (sous-grilles). */
 .ecritures {
   display: grid;
@@ -85,8 +110,7 @@
 }
 
 .ecritures li,
-.ecritures .devoilable,
-.ecritures .devoilable .ecriture {
+.ecritures .ecriture {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
@@ -94,43 +118,51 @@
   align-items: baseline;
 }
 
-.ecritures .devoilable .contenu {
-  overflow: visible;
+/* Une écriture : une étiquette qu'on glisse (ou qu'on touche). */
+.ecriture {
+  min-height: var(--cible-tactile);
+  padding: 0 0.25em;
+  border: 2px solid var(--bordure);
+  border-radius: 0.3em;
+  background: var(--fond-outil);
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.ecriture:hover {
+  border-color: var(--accent);
+}
+
+.ecriture.saisie {
+  cursor: grabbing;
+  opacity: 0.5;
 }
 
 .ecritures .gauche {
   text-align: right;
 }
 
-.ecritures .entiere {
-  grid-column: 1 / -1;
+/* L'écriture qui suit le doigt pendant le glisser. */
+.fantome {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  padding: 0 0.25em;
+  border: 2px solid var(--accent);
+  border-radius: 0.3em;
+  background: var(--fond);
+  pointer-events: none;
+  transform: translate(-50%, -60%);
+  box-shadow: 0 0.2em 0.6em rgb(0 0 0 / 25%);
 }
 
-.ecritures .suite {
-  display: block;
-  padding-left: 0.15em;
-  color: var(--texte-doux);
-}
-
-/* « Rien de spécial à voir » : dernier choix de la colonne de gauche. */
-.choix-rien {
-  margin: 0.3em 0 0;
-  font-size: 0.75em;
-}
-
-.rien {
-  white-space: nowrap;
-}
-
-.rien,
-.piege {
-  font-style: italic;
-}
-
-/* Phase 2 : 6 + 9 → [5 + 1] + 9 = 5 + 10 = 15   ✓ Bien vu ! */
+/* Phase 2 : 6 + 9 = [5 + 1] + 9 = 5 + 10 = 15   ✓ Bien vu ! */
 .lignes {
   display: grid;
-  gap: 0.6em;
+  gap: 0.5em;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -140,54 +172,36 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.1em 0.4em;
-  padding: 0.1em 0.2em;
+  justify-content: space-between;
+  gap: 0.2em 0.6em;
+  padding: 0.1em 0.3em;
+  border: 2px solid transparent;
   border-radius: var(--rayon);
 }
 
-/* Écran large : énoncé | → | réponse | bouton « Voir la réponse » à droite. */
-@media (min-width: 600px) {
-  .ligne {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-  }
-}
-
-.ligne.active {
+.ligne.en-cours {
   background: var(--fond-outil);
-  box-shadow: inset 0.2em 0 0 var(--accent);
 }
 
-.enonce {
-  min-height: var(--cible-tactile);
-  padding: 0 0.2em;
-  border: 2px solid transparent;
-  border-radius: 0.25em;
-  background: none;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.enonce:hover,
-.ligne.active .enonce {
+.ligne.survol {
   border-color: var(--accent);
 }
 
-.fleche {
-  color: var(--texte-doux);
-}
-
-.reponse {
-  flex: 1 1 auto;
+.corps {
   min-width: 0;
 }
 
-.solution {
+.calcul {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 0.3em;
+  gap: 0 0.2em;
   min-width: 0;
+}
+
+.enonce {
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .avec-vue {
@@ -202,17 +216,20 @@
 }
 
 .vue.vide {
-  min-width: 2.2em;
-  height: 1.1em;
-  border-bottom: 0;
+  min-width: 2.6em;
+  height: 1.2em;
+  border: 2px solid var(--accent);
   border-radius: 0.2em;
-  background: var(--masque);
-  vertical-align: -0.2em;
+  background: var(--fond);
+  vertical-align: -0.25em;
+}
+
+.vue.essai-rate {
+  border-bottom-color: var(--erreur);
+  color: var(--erreur);
 }
 
 .chaine {
-  color: var(--texte-doux);
-  font-size: 0.8em;
   white-space: nowrap;
   overflow-x: auto;
   max-width: 100%;
@@ -228,7 +245,7 @@
   margin: 0.1em 0 0;
   font-size: 0.6em;
   font-weight: 700;
-  color: var(--texte-doux);
+  color: var(--erreur);
 }
 
 .verdict-judicieuse {
@@ -237,6 +254,7 @@
 
 .suggestion {
   font-weight: 400;
+  color: var(--texte);
 }
 
 .voir-reponse {
@@ -244,71 +262,15 @@
   padding: 0.2em 0.6em;
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
-  background: var(--fond-outil);
+  background: var(--fond);
   font-size: max(0.45em, 0.85rem);
   cursor: pointer;
 }
 
-/* --- Éléments à dévoiler ------------------------------------------------------------------- */
-
-[hidden] {
-  display: none !important;
-}
-
-.devoilable {
-  max-width: 100%;
-  min-height: var(--cible-tactile);
-  padding: 0 0.2em;
-  border: 0;
-  border-radius: 0.25em;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-
-.devoilable .contenu {
-  display: inline-block;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  vertical-align: bottom;
-}
-
-/* Masqué : une case grise discrète, de la taille du contenu. */
-.devoilable[data-etat='masque'] {
-  min-width: 3em;
-  background: var(--masque);
-}
-
-.devoilable[data-etat='masque'] .contenu {
-  visibility: hidden;
-}
-
-.devoilable[data-etat='masque']:hover {
-  outline: 2px solid var(--bordure);
-}
-
-/* Surligné (clic sur un élément dévoilé). */
-.devoilable.surligne {
-  background: var(--surlignage);
-  color: var(--texte-surligne);
-}
-
-.devoilable.surligne .chaine {
-  color: inherit;
-}
-
-/* Partie 2 masquée : un grand bouton à sa place. */
-.afficher-suite {
-  min-height: var(--cible-tactile);
-  padding: 0.3em 0.9em;
-  border: 2px solid var(--accent);
-  border-radius: var(--rayon);
-  background: var(--fond-outil);
-  color: var(--accent);
-  font-size: 0.8em;
+.fin .bravo {
+  margin: 0.6em 0 0;
   font-weight: 700;
-  cursor: pointer;
+  color: var(--succes);
 }
 
 .aide {

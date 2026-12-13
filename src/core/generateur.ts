@@ -188,17 +188,17 @@ export const paramsParDefaut: Params = {
   faits: ['dizaine-ajout'],
   cible: null,
   nbLignes: 4,
-  piege: true,
+  piege: false,
   variante: 'partenaires',
 };
 
-/** Paramètres de l'exemple de référence : 6 ; 7, 18, 15, 34. */
+/** Paramètres de l'exemple de référence : 6 ; 7, 18, 15, 9. */
 export const paramsReference: Params = {
   niveau: 'C2',
   faits: ['dizaine-ajout'],
   cible: 6,
-  partenaires: [7, 18, 15, 34],
+  partenaires: [7, 18, 15, 9],
   nbLignes: 4,
-  piege: true,
+  piege: false,
   variante: 'partenaires',
 };
