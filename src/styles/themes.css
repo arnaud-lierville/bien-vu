@@ -1,0 +1,29 @@
+/* Thèmes clair / sombre : prefers-color-scheme + bascule manuelle via [data-theme]. */
+:root {
+  --fond: #ffffff;
+  --texte: #1a1a1a;
+  --texte-doux: #4a4a4a;
+  --accent: #0b5cad;
+  --bordure: #c8c8c8;
+  --focus: #e07b00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='clair']) {
+    --fond: #121212;
+    --texte: #f2f2f2;
+    --texte-doux: #c4c4c4;
+    --accent: #6fb3ff;
+    --bordure: #444444;
+    --focus: #ffb347;
+  }
+}
+
+:root[data-theme='sombre'] {
+  --fond: #121212;
+  --texte: #f2f2f2;
+  --texte-doux: #c4c4c4;
+  --accent: #6fb3ff;
+  --bordure: #444444;
+  --focus: #ffb347;
+}

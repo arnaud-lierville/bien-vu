@@ -1,0 +1,263 @@
+# Bien vu ! — instructions pour Claude Code
+
+## Le projet
+
+« Bien vu ! » est une app web statique et responsive qui génère des situations de calcul mental.
+L'idée centrale : **ce que l'on peut voir dans un nombre**. Selon le calcul à faire, on ne
+« voit » pas la même chose dans un nombre, et c'est ce regard qui rend le calcul facile.
+
+Exemple de référence (à reproduire à l'identique à l'étape 2) :
+
+> **1. Ce que l'on peut voir dans 6**
+> 5 + 1 · 4 + 2 · 3 + 3 · …
+>
+> **2. Que peut-on voir dans 6 si on lui ajoute…**
+> 7 → 3 + 3 (7 + 3 + 3 = 10 + 3 = 13)
+> 18 → 2 + 4 (18 + 2 + 4 = 20 + 4 = 24)
+> 15 → 5 + 1 (15 + 5 + 1 = 20 + 1 = 21)
+> 34 → rien de spécial à voir : 34 + 6 = 40
+
+Usages : **projection au tableau**, **entraînement autonome** des élèves (sur ordinateur),
+**impression**. Niveaux : cycle 2 au cycle 4.
+
+## Vocabulaire
+
+- **Code : identifiants en français** (`cible`, `partenaire`, `decomposition`, `fait`,
+  `situation`, `serie`…), sans accents dans les identifiants. Commentaires en français.
+- **Interface : on parle de *voir*, jamais de *décomposer*.**
+
+| Concept (code) | Texte affiché |
+|---|---|
+| Phase 1 | « 1. Ce que l'on peut voir dans 6 » |
+| Phase 2 (une seule opération) | « 2. Que peut-on voir dans 6 si on lui ajoute… » puis la liste des partenaires |
+| Phrases par opération | `+` « si on lui ajoute 7 ? » · `−` « si on l'enlève à 43 ? » · `×` « si on le multiplie par 25 ? » · `÷` « si on le divise par 12 ? » · `de` « pour calculer 15 % de 80 ? » |
+| Verdict `judicieuse` | « ✓ Bien vu ! » |
+| Verdict `valide-inutile` | « On voit bien 6, mais ça n'aide pas ici » |
+| Verdict `fausse` | « Ce n'est pas 6 » |
+| Piège | « Rien de spécial à voir : 34 + 6 = 40 » |
+| Modes | **Projeter** · **M'entraîner** · **Imprimer** |
+
+Tous les textes d'interface sont centralisés dans `src/ui/textes.ts`.
+
+## Stack et commandes
+
+- Vite + **TypeScript strict** (`strict`, `noUncheckedIndexedAccess`), **sans framework**.
+- CSS natif : variables CSS, thèmes clair/sombre (`prefers-color-scheme` + bascule manuelle),
+  `@media print`.
+- **KaTeX** pour tout affichage mathématique (`katex.renderToString`, CSS KaTeX importée).
+- **Vitest** pour les tests.
+- Pas d'autre dépendance d'exécution sans me demander.
+- Déploiement : **GitHub Pages** via GitHub Actions. `base: '/bien-vu/'` dans `vite.config.ts`.
+  Routage **par hash** (`#/projeter?…`) : pas de routage serveur.
+
+Scripts `package.json` :
+- `npm run dev`, `npm run build`, `npm run preview`
+- `npm test` (Vitest)
+- `npm run check` = `tsc --noEmit && vitest run && vite build` — **doit être vert à la fin de chaque étape**.
+
+## Arborescence
+
+```
+src/
+  core/
+    rationnel.ts      # type Rationnel (num/den entiers, normalisé) — AUCUN flottant pour les calculs
+    rng.ts            # PRNG à graine (mulberry32) + utilitaires (entier, choix, melange)
+    expression.ts     # arbre d'expression, evaluer, normaliser, egales
+    latex.ts          # Expression -> LaTeX (virgule décimale, ×, ÷, \frac, %, h/min)
+    analyseur.ts      # saisie élève (texte) -> Expression | erreur lisible
+    jugement.ts       # verdict générique
+    generateur.ts     # Params + graine -> Situation
+    ecritures.ts      # phase 1 : écritures attendues d'une cible
+  faits/
+    index.ts          # registre des faits
+    dizaine-ajout.ts, dizaine-retrait.ts, presque-doubles.ts, centaine.ts,
+    unite-decimale.ts, durees.ts, distributivite.ts, facteurs.ts,
+    division.ts, compensation.ts, fractions-pourcentages.ts
+  series/
+    stockage.ts       # localStorage + export/import JSON (schéma versionné)
+  ui/
+    textes.ts, etat.ts, routeur.ts, katex.ts
+    reglages.ts, projeter.ts, entrainer.ts, imprimer.ts, series.ts
+  styles/
+    base.css, themes.css, projeter.css, entrainer.css, impression.css
+  main.ts
+tests/                # miroir de src/ (core/*.test.ts, faits/*.test.ts)
+```
+
+## Modèle
+
+```ts
+type Operation = '+' | '-' | '×' | '÷' | 'de';
+type Niveau = 'C2' | 'C3' | 'C4';
+
+// Nombres : Rationnel couvre entiers, décimaux, fractions. % et durées = unités d'affichage.
+type Unite = 'aucune' | 'pourcent' | 'minute';
+type Nombre = { valeur: Rationnel; unite: Unite; forme?: 'decimal' | 'fraction' };
+
+type Expression =
+  | { type: 'nombre'; n: Nombre }
+  | { type: 'somme'; termes: Expression[] }
+  | { type: 'difference'; gauche: Expression; droite: Expression }
+  | { type: 'produit'; facteurs: Expression[] }
+  | { type: 'quotient'; gauche: Expression; droite: Expression };
+
+type Solution = {
+  decomposition: Expression | null;   // null = piège (« rien de spécial à voir »)
+  fait: string;                       // id du fait mobilisé (libellé affiché en correction)
+  chaine: Expression[];               // étapes du calcul : 7+3+3 = 10+3 = 13
+};
+
+interface Fait {
+  id: string;
+  libelle: string;                    // ex. « Passer la dizaine »
+  operations: Operation[];
+  niveaux: Niveau[];
+  champParDefaut: Record<Niveau, ChampNumerique>;  // bornes de cible et de partenaire
+  /** Solutions judicieuses pour (cible, operation, partenaire). [] si le fait ne s'applique pas.
+   *  Une solution avec decomposition = null signale le piège. */
+  solutions(cible: Nombre, op: Operation, partenaire: Nombre): Solution[];
+  /** Partenaires pour lesquels ce fait s'applique, tirés au hasard dans le champ. */
+  partenairesFavorables(cible: Nombre, op: Operation, champ: ChampNumerique, rng: Rng): Nombre[];
+  /** Phase 1 : écritures de la cible relevant de ce fait (peut renvoyer []). */
+  ecritures(cible: Nombre): Expression[];
+}
+
+type Ligne = { operation: Operation; partenaire: Nombre };
+type Situation = {
+  graine: number;
+  params: Params;
+  cible: Nombre;
+  ecritures: Expression[];            // phase 1 (union des faits actifs, dédoublonnée)
+  lignes: Ligne[];                    // phase 2
+  variante: 'partenaires' | 'operations' | 'inverse';
+  inverse?: { decomposition: Expression; candidats: Nombre[] };
+};
+```
+
+**Point clé** : les « familles » sont des **faits numériques**, indépendants les uns des autres.
+Les solutions d'une ligne sont l'**union** des solutions de tous les faits actifs pour cette
+opération. Ainsi 7 + 6 propose naturellement deux corrections : « passer la dizaine »
+(6 = 3 + 3) et « presque double » (6 = 7 − 1). La correction affiche **toutes** les solutions,
+chacune avec le libellé de son fait.
+
+## Les faits numériques
+
+Notation : `a` = partenaire, `n` = cible. « Rond » = multiple de 10 (ou 100, 1000, 1, selon le fait).
+
+| id | Op. | Ce qu'on voit dans la cible | Solution(s) | Piège | Écritures phase 1 |
+|---|---|---|---|---|---|
+| `dizaine-ajout` | + | de quoi atteindre la dizaine suivante de `a` | `p = 10 − (a mod 10)`, si `0 < p < n` : `n = p + (n − p)` | `a + n` rond (p = n) | sommes de 2 termes |
+| `dizaine-retrait` | − (a − n) | de quoi revenir à la dizaine de `a` | `r = a mod 10`, si `0 < r < n` : `n = r + (n − r)` | `a − n` rond (r = n) | sommes de 2 termes |
+| `presque-doubles` | + | `a` ± 1 ou 2 | si `n > a` : `n = a + (n − a)` ; si `n < a` : `n = a − (a − n)` | `n = a` (double) | — |
+| `centaine` | + | de quoi atteindre la centaine suivante de `a` | `p = 100 − (a mod 100)`, si `0 < p < n` | `a + n` multiple de 100 | sommes de 2 termes |
+| `unite-decimale` | + | de quoi atteindre l'unité suivante de `a` (décimal) | `p = ⌈a⌉ − a`, si `0 < p < n` | `a + n` entier | sommes de 2 décimaux |
+| `durees` | + | de quoi atteindre l'heure suivante (cible en min) | `p = 60 − minutes(a)`, si `0 < p < n` | tombe sur l'heure | sommes de 2 durées |
+| `distributivite` | × | dizaines + unités | `n = 10k + u` (ex. 12 = 10 + 2) | `n` < 10 ou multiple de 10 | sommes dizaines + unités |
+| `facteurs` | × | un facteur qui, avec `a`, fait 10/100/1000 | `n = k × m` avec `a × k` ∈ {10, 100, 1000} (25×4, 125×8, 5×2, 50×2, 20×5…) | `a × n` déjà rond directement | produits de 2 facteurs |
+| `division` | ÷ (n ÷ a) | deux multiples de `a`, dont un rond | `n = p + q` (ou `p − q`), `p` et `q` multiples de `a`, `p` multiple de 10 ou 100 | `n` = `a` × (10, 100) directement | sommes de 2 termes ronds |
+| `compensation` | +, −, × | un nombre rond moins un petit | `n = R − k`, `R` rond (10/100), `1 ≤ k ≤ 2` (k ≤ 3 en C4) | — | différences `R − k` |
+| `fractions-pourcentages` | de | des repères : 1, ½, ¼, 10 %, 5 %, 1 %, 50 %, 25 % | `n = x + y` ou `x − y` avec `x, y` repères, et `x de a`, `y de a` « simples » (entiers en C3, décimaux à 1 chiffre en C4) | `n` est lui-même un repère | sommes/différences de 2 repères |
+
+Champs numériques par défaut (modifiables dans les réglages) :
+
+| Fait | C2 | C3 | C4 |
+|---|---|---|---|
+| `dizaine-ajout`, `dizaine-retrait` | cible 2–9, partenaire 2–99 | cible 2–99, partenaire ≤ 999 | idem C3 |
+| `presque-doubles` | ≤ 20 | ≤ 100 | ≤ 100 |
+| `centaine` | — | cible 11–99, partenaire ≤ 999 | idem |
+| `unite-decimale` | — | 1 décimale | 1 ou 2 décimales |
+| `durees` | — | cible 5–55 min | cible 5–120 min |
+| `distributivite`, `facteurs`, `compensation` | — | cible ≤ 99, partenaire ≤ 9 ou 25/50 | cible ≤ 999, partenaire ≤ 125 |
+| `division` | — | dividende ≤ 999, diviseur ≤ 12 | dividende ≤ 9999, diviseur ≤ 25 |
+| `fractions-pourcentages` | — | ½, ¼, ¾, 10 %–75 % | tous repères, quantités ≤ 1000 |
+
+Chaque fait a son fichier de tests : l'exemple de référence + cas limites + propriété
+« toute solution a la même valeur que la cible » (vérifiée sur 1000 tirages à graine fixe).
+
+## Générateur
+
+Entrées : `Params` = faits actifs, niveau, champ, cible imposée ou tirée, nombre de lignes
+(3 à 6), piège oui/non, variante, + graine.
+
+Règles :
+1. **Variété** : les lignes doivent mener à des décompositions **différentes** (signature
+   normalisée de la solution principale). On retente un tirage (max 200 essais) avant de
+   relâcher la contrainte.
+2. **Piège** : si l'option est active, exactement une ligne piège, à une position aléatoire
+   (jamais systématiquement la dernière).
+3. Pas de partenaire répété ; pas de ligne sans aucune solution ni piège.
+4. Variante `operations` : même cible, une opération différente par ligne (faits de plusieurs
+   opérations). Variante `inverse` : on donne une décomposition et 4 à 6 candidats ; la tâche
+   est de repérer pour lesquels elle est judicieuse.
+5. Déterministe : même `Params` + même graine ⇒ même `Situation`.
+
+## Jugement (générique, dans `core/jugement.ts`)
+
+1. Analyser la saisie → `Expression` (sinon : message d'erreur de saisie, pas de verdict).
+2. Si `valeur ≠ cible` → `fausse`.
+3. Si la saisie **normalisée** est égale à la décomposition normalisée d'une des solutions →
+   `judicieuse`. Normalisation : aplatir les sommes/produits imbriqués, trier les termes des
+   sommes et les facteurs des produits ; les différences et quotients gardent leur ordre.
+4. Sinon → `valide-inutile`.
+5. Ligne piège : l'élève dispose d'un bouton « Rien de spécial à voir ». Cliquer dessus sur une
+   ligne non piège → `valide-inutile` avec la solution attendue affichée.
+
+Phase 1 en autonomie : chaque écriture saisie est acceptée si sa valeur égale la cible ;
+doublons signalés (à normalisation près : 2 + 4 = 4 + 2) ; une écriture juste hors de la liste
+attendue (ex. 2 + 2 + 2) est acceptée et marquée « autre écriture ».
+
+## Analyseur de saisie
+
+Accepte : entiers, décimaux à virgule ou point, `+ - − * × x · / : ÷`, parenthèses, fractions
+`a/b`, pourcentages `15 %`, durées `1 h 20`, `20 min`, `20` (minutes implicites quand la cible
+est une durée). Espaces libres. Messages d'erreur courts et compréhensibles par un élève.
+
+## Interface
+
+### Responsive (toutes les vues)
+Mobile d'abord : utilisable du téléphone (≥ 320 px) à la tablette, à l'ordinateur et au
+vidéoprojecteur. Tailles fluides (`clamp()`), cibles tactiles ≥ 44 px, aucun défilement
+horizontal de la page (une longue formule KaTeX défile dans son propre bloc), colonnes
+empilées sous 900 px.
+
+### Réglages (enseignant)
+Niveau → filtre les faits proposés (cases à cocher regroupées par opération) · cible imposée
+ou au hasard · variante · nombre de lignes · piège · champ numérique (avancé, replié) ·
+**Générer** / **Relancer**. L'état complet (params + graine) est encodé dans le hash de l'URL.
+
+### Projeter
+- Deux colonnes **côte à côte** : phase 1 à gauche, phase 2 à droite ; empilées sous 900 px.
+- Très gros caractères (taille pilotée par une variable CSS, réglable + / −), fort contraste,
+  plein écran (Fullscreen API).
+- **Dévoilement pas à pas** : `→` / `Espace` dévoile l'élément suivant, `←` masque le dernier ;
+  clic sur un élément = le dévoiler seul ; « tout dévoiler » / « tout masquer ».
+- Phase 2 : chaque ligne se dévoile en **deux temps** (la décomposition, puis la chaîne de
+  calcul). Toutes les solutions s'affichent, chacune avec le libellé de son fait.
+- Dans une série : `PageSuivante` / `PagePrécédente` changent de situation.
+
+### M'entraîner
+Mêmes deux colonnes. Saisie clavier (ordinateur), validation à `Entrée`, verdict immédiat
+avec les trois messages ci-dessus, puis « Voir les corrections ». Pas de score ni de chrono.
+
+### Imprimer
+Fiche élève A4 (titre, consignes, pointillés de réponse) ; corrigé optionnel sur page séparée ;
+1 à 4 situations par page ; toute une série d'un coup. Uniquement `@media print`, pas de
+génération PDF. Vérifier que KaTeX est rendu avant `window.print()`.
+
+### Séries
+Une série = nom + liste de situations (params + graine). Créer, renommer, réordonner,
+supprimer, projeter, imprimer. Stockage `localStorage` ; **export/import JSON** avec
+`{ version: 1, … }` et validation à l'import.
+
+## Conventions et méthode de travail
+
+- Suivre `PLAN.md` **étape par étape**. Cocher les cases au fur et à mesure.
+- **Tester le cœur et les faits avant l'interface.** Le moteur (`core/`, `faits/`) ne touche
+  jamais au DOM.
+- Aucun calcul en flottant : tout passe par `Rationnel`.
+- Fin de chaque étape : `npm run check` vert → commit (message en français, préfixe
+  `étape N :`) → résumé de ce qui a été fait et de ce qui reste → **attendre mon feu vert**.
+- En cas d'ambiguïté didactique (quelle décomposition est « judicieuse »), **me poser la
+  question** plutôt que trancher.
+- Accessibilité : navigation clavier complète, focus visible, contraste AA, `aria-live` pour
+  les verdicts.
