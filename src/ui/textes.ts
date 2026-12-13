@@ -1,7 +1,9 @@
 // Tous les textes d'interface sont centralisés ici.
 // On parle de « voir » ce qu'il y a dans un nombre, jamais de « décomposer ».
+// Les fonctions qui reçoivent `c` (cible) ou `a` (partenaire) attendent du HTML déjà rendu (KaTeX).
 
 import type { CodeErreurSaisie, ErreurSaisie } from '../core/analyseur';
+import type { Operation } from '../core/modele';
 
 export const textes = {
   titre: 'Bien vu !',
@@ -11,15 +13,47 @@ export const textes = {
     entrainer: "M'entraîner",
     imprimer: 'Imprimer',
   },
+  phase1: {
+    titre: (c: string) => `1. Ce que l'on peut voir dans ${c}`,
+    suite: '…',
+    pasUnCalcul: 'Écris un calcul, pas seulement le nombre',
+    doublon: 'Tu as déjà vu cette écriture',
+    autreEcriture: 'Autre écriture',
+  },
+  phase2: {
+    titre: {
+      '+': (c: string) => `2. Que peut-on voir dans ${c} si on lui ajoute…`,
+      '-': (c: string) => `2. Que peut-on voir dans ${c} si on l'enlève à…`,
+      '×': (c: string) => `2. Que peut-on voir dans ${c} si on le multiplie par…`,
+      '÷': (c: string) => `2. Que peut-on voir dans ${c} si on le divise par…`,
+      de: (c: string) => `2. Que peut-on voir dans ${c} pour calculer ${c} de…`,
+    } satisfies Record<Operation, (c: string) => string>,
+    rienDeSpecial: 'Rien de spécial à voir',
+  },
   verdicts: {
     judicieuse: '✓ Bien vu !',
     valideInutile: (cible: string) => `On voit bien ${cible}, mais ça n'aide pas ici`,
     fausse: (cible: string) => `Ce n'est pas ${cible}`,
   },
-  phase1: {
-    pasUnCalcul: 'Écris un calcul, pas seulement le nombre',
-    doublon: 'Tu as déjà vu cette écriture',
-    autreEcriture: 'Autre écriture',
+  projeter: {
+    relancer: 'Relancer',
+    exemple: 'Exemple',
+    toutDevoiler: 'Tout dévoiler',
+    toutMasquer: 'Tout masquer',
+    plusGrand: 'A+',
+    plusGrandAide: 'Agrandir le texte (touche +)',
+    plusPetit: 'A−',
+    plusPetitAide: 'Réduire le texte (touche −)',
+    pleinEcran: 'Plein écran',
+    quitterPleinEcran: 'Quitter le plein écran',
+    devoiler: 'Dévoiler',
+    masquer: 'Masquer',
+    aide: '→ ou Espace : dévoiler · ← : masquer · clic : dévoiler un élément',
+  },
+  theme: {
+    auto: 'Thème : auto',
+    clair: 'Thème : clair',
+    sombre: 'Thème : sombre',
   },
 } as const;
 

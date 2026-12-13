@@ -1,29 +1,38 @@
 /* Thèmes clair / sombre : prefers-color-scheme + bascule manuelle via [data-theme]. */
 :root {
+  color-scheme: light;
   --fond: #ffffff;
-  --texte: #1a1a1a;
+  --fond-outil: #f1f3f5;
+  --texte: #111111;
   --texte-doux: #4a4a4a;
   --accent: #0b5cad;
-  --bordure: #c8c8c8;
-  --focus: #e07b00;
+  --bordure: #9a9a9a;
+  --focus: #c05f00;
+  --succes: #1b7a3a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='clair']) {
-    --fond: #121212;
-    --texte: #f2f2f2;
+    color-scheme: dark;
+    --fond: #101010;
+    --fond-outil: #1f1f1f;
+    --texte: #f5f5f5;
     --texte-doux: #c4c4c4;
-    --accent: #6fb3ff;
-    --bordure: #444444;
+    --accent: #7dbbff;
+    --bordure: #6a6a6a;
     --focus: #ffb347;
+    --succes: #6fd38f;
   }
 }
 
 :root[data-theme='sombre'] {
-  --fond: #121212;
-  --texte: #f2f2f2;
+  color-scheme: dark;
+  --fond: #101010;
+  --fond-outil: #1f1f1f;
+  --texte: #f5f5f5;
   --texte-doux: #c4c4c4;
-  --accent: #6fb3ff;
-  --bordure: #444444;
+  --accent: #7dbbff;
+  --bordure: #6a6a6a;
   --focus: #ffb347;
+  --succes: #6fd38f;
 }

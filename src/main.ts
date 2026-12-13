@@ -1,31 +1,31 @@
 import 'katex/dist/katex.min.css';
 import './styles/themes.css';
 import './styles/base.css';
-import { textes } from './ui/textes';
-import { rendreLatex } from './ui/katex';
+import './styles/projeter.css';
+import { generer, paramsParDefaut, paramsReference } from './core/generateur';
+import { nouvelleGraine } from './core/rng';
+import { appliquerTheme, lireTheme } from './ui/etat';
+import { afficherProjeter } from './ui/projeter';
+import { ecouterRoute, hashPour } from './ui/routeur';
+
+/** Graine qui redonne l'exemple de référence à l'identique (ordre de la phase 1 compris). */
+const GRAINE_REFERENCE = 10;
 
 const racine = document.querySelector<HTMLDivElement>('#app');
 if (!racine) throw new Error('Élément #app introuvable');
 
-const titre = document.createElement('h1');
-titre.className = 'titre';
-titre.textContent = textes.titre;
+appliquerTheme(lireTheme());
 
-const sousTitre = document.createElement('p');
-sousTitre.className = 'sous-titre';
-sousTitre.textContent = textes.sousTitre;
+let nettoyer: (() => void) | null = null;
 
-// Témoin de rendu KaTeX (remplacé à l'étape 2).
-const exemple = document.createElement('p');
-exemple.className = 'exemple';
-exemple.innerHTML = rendreLatex('7 + 6 = 7 + 3 + 3 = 10 + 3 = 13');
-
-const entete = document.createElement('header');
-entete.className = 'entete';
-entete.append(titre, sousTitre);
-
-const contenu = document.createElement('main');
-contenu.className = 'contenu';
-contenu.append(exemple);
-
-racine.append(entete, contenu);
+ecouterRoute((route) => {
+  nettoyer?.();
+  const situation =
+    route.graine === null
+      ? generer(paramsReference, GRAINE_REFERENCE)
+      : generer(paramsParDefaut, route.graine);
+  nettoyer = afficherProjeter(racine, situation, {
+    relancer: () => (location.hash = hashPour({ vue: 'projeter', graine: nouvelleGraine() })),
+    exemple: () => (location.hash = hashPour({ vue: 'projeter', graine: null })),
+  });
+});

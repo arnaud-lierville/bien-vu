@@ -1,0 +1,205 @@
+/* Mode Projeter. */
+
+.barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem var(--espace);
+  padding: 0.5rem var(--espace);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.marque {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.25em;
+  color: var(--accent);
+}
+
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.outil {
+  min-height: var(--cible-tactile);
+  min-width: var(--cible-tactile);
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-outil);
+  cursor: pointer;
+}
+
+.outil:hover {
+  border-color: var(--accent);
+}
+
+/* --- Zone projetée ------------------------------------------------------------------------- */
+
+.projection {
+  --taille-projection: clamp(1.25rem, 0.6rem + 2.4vw, 3rem);
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: calc(var(--espace) * 2);
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
+  padding: var(--espace);
+  font-size: calc(var(--taille-projection) * var(--echelle, 1));
+  line-height: 1.6;
+}
+
+/* Côte à côte au-delà de 900 px, empilées en dessous. */
+@media (min-width: 900px) {
+  .projection {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+.phase {
+  min-width: 0;
+}
+
+.phase-titre {
+  margin: 0 0 0.6em;
+  font-size: 1em;
+  font-weight: 700;
+}
+
+/* Phase 1 : 5 + 1 · 4 + 2 · 3 + 3 · … */
+.ecritures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2em 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ecritures li + li::before {
+  content: '·';
+  margin-inline: 0.4em;
+  color: var(--texte-doux);
+}
+
+/* Phase 2 : 7 → 3 + 3 (7 + 3 + 3 = 10 + 3 = 13) */
+.lignes {
+  display: grid;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 0.4em;
+}
+
+.partenaire {
+  justify-self: end;
+  min-width: 1.6em;
+  text-align: right;
+  font-weight: 700;
+}
+
+.fleche {
+  color: var(--texte-doux);
+}
+
+.solutions {
+  display: grid;
+  gap: 0.2em;
+  min-width: 0;
+}
+
+.solution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.4em;
+  min-width: 0;
+}
+
+.libelle {
+  margin-left: 0.5em;
+  font-size: 0.55em;
+  color: var(--texte-doux);
+  white-space: nowrap;
+}
+
+.chaine {
+  color: var(--texte-doux);
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+.piege {
+  font-style: italic;
+}
+
+/* --- Éléments à dévoiler ------------------------------------------------------------------- */
+
+.devoilable {
+  max-width: 100%;
+  min-height: var(--cible-tactile);
+  padding: 0 0.15em;
+  border: 0;
+  border-bottom: 0.08em dashed transparent;
+  border-radius: 0.1em;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.devoilable .contenu {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: bottom;
+}
+
+.devoilable[data-etat='masque'] {
+  min-width: 3em;
+  border-bottom-color: var(--bordure);
+}
+
+.devoilable[data-etat='masque'] .contenu {
+  visibility: hidden;
+}
+
+.devoilable[data-etat='masque']:hover {
+  border-bottom-color: var(--accent);
+}
+
+.aide {
+  margin: 0;
+  padding: 0.5rem var(--espace);
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+  text-align: center;
+}
+
+/* Petit écran : barre d'outils plus compacte. */
+@media (max-width: 600px) {
+  .outil {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Sur écran tactile, l'aide clavier est inutile. */
+@media (hover: none) {
+  .aide {
+    display: none;
+  }
+}

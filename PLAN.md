@@ -21,9 +21,9 @@ Une tranche verticale complète d'abord, puis on élargit. Chaque étape se term
   `30-1`, `15 %`, `1 h 20` analysés correctement.
 
 ## Étape 2 — Premier fait + mode Projeter
-- [ ] Fait `dizaine-ajout` + tests
-- [ ] `ecritures.ts` + `generateur.ts` (variété, piège, déterminisme)
-- [ ] Mode **Projeter** : deux colonnes, dévoilement pas à pas, dévoilement en deux temps,
+- [x] Fait `dizaine-ajout` + tests
+- [x] `ecritures.ts` + `generateur.ts` (variété, piège, déterminisme)
+- [x] Mode **Projeter** : deux colonnes, dévoilement pas à pas, dévoilement en deux temps,
       plein écran, taille du texte réglable, thèmes clair/sombre
 - **Vérification** : l'exemple de référence (6 ; 7, 18, 15, 34) s'affiche et se dévoile
   exactement comme dans `CLAUDE.md`.
