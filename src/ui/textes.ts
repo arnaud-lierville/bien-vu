@@ -31,6 +31,18 @@ export const textes = {
     afficher: 'Afficher la suite',
     masquer: 'Masquer la suite',
     rienDeSpecial: 'Rien de spécial à voir',
+    voirReponse: 'Voir la réponse',
+    masquerReponse: 'Masquer la réponse',
+    choisirLigne: 'Choisir cette ligne, puis une écriture à gauche',
+  },
+  suggestions: {
+    ordre: "Presque ! Essaie dans l'autre ordre.",
+    piege: "Regarde bien le calcul : il n'y a peut-être rien à changer.",
+    /** Indices par fait ; `a` = partenaire (HTML). */
+    indices: {
+      'dizaine-ajout': (a: string) => `Cherche ce qui manque à ${a} pour arriver à la dizaine.`,
+    } as Record<string, (a: string) => string>,
+    parDefaut: 'Cherche une autre façon de voir ce nombre.',
   },
   verdicts: {
     judicieuse: '✓ Bien vu !',
@@ -50,7 +62,7 @@ export const textes = {
     quitterPleinEcran: 'Quitter le plein écran',
     devoiler: 'Dévoiler',
     surligner: 'Surligner',
-    aide: '→ ou Espace : dévoiler · ← : masquer · clic : dévoiler, puis surligner',
+    aide: '→ ou Espace : dévoiler · ← : masquer · clic : dévoiler puis surligner · une ligne puis une écriture : essayer',
   },
   theme: {
     auto: 'Thème : auto',

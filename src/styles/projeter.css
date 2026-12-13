@@ -112,36 +112,73 @@
   color: var(--texte-doux);
 }
 
-/* Phase 2 : 7 → 3 + 3 (7 + 3 + 3 = 10 + 3 = 13) */
+/* « Rien de spécial à voir » : dernier choix de la colonne de gauche. */
+.choix-rien {
+  margin: 0.3em 0 0;
+  font-size: 0.75em;
+}
+
+.rien {
+  white-space: nowrap;
+}
+
+.rien,
+.piege {
+  font-style: italic;
+}
+
+/* Phase 2 : 6 + 9 → [5 + 1] + 9 = 5 + 10 = 15   ✓ Bien vu ! */
 .lignes {
   display: grid;
-  gap: 0.5em;
+  gap: 0.6em;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .ligne {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 0.4em;
+  gap: 0.1em 0.4em;
+  padding: 0.1em 0.2em;
+  border-radius: var(--rayon);
 }
 
-.partenaire {
-  justify-self: end;
-  min-width: 1.6em;
-  text-align: right;
+/* Écran large : énoncé | → | réponse | bouton « Voir la réponse » à droite. */
+@media (min-width: 600px) {
+  .ligne {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  }
+}
+
+.ligne.active {
+  background: var(--fond-outil);
+  box-shadow: inset 0.2em 0 0 var(--accent);
+}
+
+.enonce {
+  min-height: var(--cible-tactile);
+  padding: 0 0.2em;
+  border: 2px solid transparent;
+  border-radius: 0.25em;
+  background: none;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.enonce:hover,
+.ligne.active .enonce {
+  border-color: var(--accent);
 }
 
 .fleche {
   color: var(--texte-doux);
 }
 
-.solutions {
-  display: grid;
-  gap: 0.2em;
+.reponse {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -149,25 +186,67 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 0.4em;
+  gap: 0 0.3em;
   min-width: 0;
 }
 
-.libelle {
-  margin-left: 0.5em;
-  font-size: 0.55em;
-  color: var(--texte-doux);
+.avec-vue {
   white-space: nowrap;
+}
+
+/* Ce qu'on voit dans la cible, à sa place dans la ligne. */
+.vue {
+  display: inline-block;
+  padding: 0 0.15em;
+  border-bottom: 0.08em solid var(--accent);
+}
+
+.vue.vide {
+  min-width: 2.2em;
+  height: 1.1em;
+  border-bottom: 0;
+  border-radius: 0.2em;
+  background: var(--masque);
+  vertical-align: -0.2em;
 }
 
 .chaine {
   color: var(--texte-doux);
   font-size: 0.8em;
   white-space: nowrap;
+  overflow-x: auto;
+  max-width: 100%;
 }
 
-.piege {
-  font-style: italic;
+.libelle {
+  font-size: 0.55em;
+  color: var(--texte-doux);
+  white-space: nowrap;
+}
+
+.verdict {
+  margin: 0.1em 0 0;
+  font-size: 0.6em;
+  font-weight: 700;
+  color: var(--texte-doux);
+}
+
+.verdict-judicieuse {
+  color: var(--succes);
+}
+
+.suggestion {
+  font-weight: 400;
+}
+
+.voir-reponse {
+  min-height: var(--cible-tactile);
+  padding: 0.2em 0.6em;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--fond-outil);
+  font-size: max(0.45em, 0.85rem);
+  cursor: pointer;
 }
 
 /* --- Éléments à dévoiler ------------------------------------------------------------------- */

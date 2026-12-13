@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { signature, type Nombre } from '../../src/core/expression';
+import { signatureOrdonnee as signature, type Nombre } from '../../src/core/expression';
 import {
   estPiege,
   faitsActifs,
@@ -7,6 +7,8 @@ import {
   paramsParDefaut,
   paramsReference,
   solutionsDeLigne,
+  enonceLigne,
+  substituer,
 } from '../../src/core/generateur';
 import { MAX_ECRITURES } from '../../src/core/ecritures';
 import { versLatex } from '../../src/core/latex';
@@ -19,17 +21,23 @@ const solutions = (s: Situation) => {
 };
 
 describe('générateur — exemple de référence', () => {
-  it('6 ; 7, 18, 15, 34 et la phase 1 dans l’ordre de l’exemple (graine 10)', () => {
-    const s = generer(paramsReference, 10);
+  it('6 ; 7, 18, 15, 34 et la phase 1 dans l’ordre de l’exemple (graine 178)', () => {
+    const s = generer(paramsReference, 178);
     expect(val(s.cible)).toBe(6);
     expect(s.lignes.map((l) => val(l.partenaire))).toEqual([7, 18, 15, 34]);
     expect(s.lignes.every((l) => l.operation === '+')).toBe(true);
-    expect(s.ecritures.map(versLatex)).toEqual(['5 + 1', '4 + 2', '3 + 3']);
+    expect(s.ecritures.map(versLatex)).toEqual(['5 + 1', '1 + 5', '4 + 2', '2 + 4', '3 + 3']);
+    expect(s.lignes.map((l) => versLatex(enonceLigne(s.cible, l)))).toEqual([
+      '6 + 7',
+      '6 + 18',
+      '6 + 15',
+      '6 + 34',
+    ]);
     const sols = solutions(s);
     expect(sols.map((x) => (x[0]?.decomposition ? versLatex(x[0].decomposition) : null))).toEqual([
       '3 + 3',
-      '2 + 4',
-      '5 + 1',
+      '4 + 2',
+      '1 + 5',
       null,
     ]);
   });
@@ -74,7 +82,7 @@ describe('générateur — règles', () => {
   });
 
   it('variété : décompositions différentes quand c’est possible', () => {
-    // Cible 9 : 8 décompositions normalisées distinctes possibles (1+8 … 4+5) → 4 lignes variées.
+    // Cible 9 : 8 décompositions ordonnées possibles (8 + 1 … 1 + 8).
     for (const g of graines.slice(0, 50)) {
       const s = generer({ ...paramsParDefaut, cible: 9, nbLignes: 5 }, g);
       const sigs = solutions(s)
@@ -84,9 +92,9 @@ describe('générateur — règles', () => {
     }
   });
 
-  it('variété relâchée si impossible (cible 6 : seulement 3 décompositions)', () => {
-    const s = generer({ ...paramsParDefaut, cible: 6, nbLignes: 6 }, 5);
-    expect(s.lignes).toHaveLength(6);
+  it('variété relâchée si impossible (cible 3 : seulement 2 décompositions)', () => {
+    const s = generer({ ...paramsParDefaut, cible: 3, nbLignes: 5 }, 5);
+    expect(s.lignes).toHaveLength(5);
   });
 
   it('cible tirée : lignes toujours variées (pas de cible 2 ou 3 en C2 avec 4 lignes)', () => {
@@ -96,7 +104,7 @@ describe('générateur — règles', () => {
         .filter((x) => !estPiege(x))
         .map((x) => signature(x[0]?.decomposition ?? { type: 'nombre', n: s.cible }));
       expect(new Set(sigs).size).toBe(sigs.length);
-      expect(val(s.cible)).toBeGreaterThanOrEqual(5);
+      expect(val(s.cible)).toBeGreaterThanOrEqual(4);
     }
   });
 
@@ -111,12 +119,25 @@ describe('générateur — règles', () => {
     expect(Math.max(...vues)).toBeGreaterThan(9);
   });
 
-  it('phase 1 : au plus 6 écritures, sans doublon', () => {
+  it('phase 1 : au plus 8 écritures, sans doublon, contenant les décompositions des lignes', () => {
+    expect(MAX_ECRITURES).toBe(8);
     for (const g of graines.slice(0, 50)) {
       const s = generer({ ...paramsParDefaut, niveau: 'C3' }, g);
       expect(s.ecritures.length).toBeLessThanOrEqual(MAX_ECRITURES);
-      expect(new Set(s.ecritures.map(signature)).size).toBe(s.ecritures.length);
+      const sigs = new Set(s.ecritures.map(signature));
+      expect(sigs.size).toBe(s.ecritures.length);
+      for (const x of solutions(s)) {
+        for (const sol of x) if (sol.decomposition) expect(sigs.has(signature(sol.decomposition))).toBe(true);
+      }
     }
+  });
+
+  it('substituer : 6 + 9 -> 5 + 1 + 9', () => {
+    const s = generer(paramsReference, 178);
+    const ligne = s.lignes[0];
+    if (!ligne) throw new Error();
+    const sol = solutions(s)[0]?.[0];
+    expect(versLatex(substituer(ligne, sol?.decomposition ?? s.ecritures[0]!))).toBe('3 + 3 + 7');
   });
 
   it('aucun fait actif : erreur', () => {

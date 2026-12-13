@@ -9,7 +9,7 @@ import { afficherProjeter } from './ui/projeter';
 import { ecouterRoute, hashPour } from './ui/routeur';
 
 /** Graine qui redonne l'exemple de référence à l'identique (ordre de la phase 1 compris). */
-const GRAINE_REFERENCE = 10;
+const GRAINE_REFERENCE = 178;
 
 const racine = document.querySelector<HTMLDivElement>('#app');
 if (!racine) throw new Error('Élément #app introuvable');

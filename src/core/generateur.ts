@@ -1,7 +1,14 @@
 // Params + graine -> Situation. Déterministe : même Params + même graine ⇒ même Situation.
 
-import { ecrituresAttendues } from './ecritures';
-import { nombre, signature, type Nombre } from './expression';
+import { ecrituresProposees } from './ecritures';
+import {
+  feuille,
+  nombre,
+  signatureOrdonnee,
+  somme,
+  type Expression,
+  type Nombre,
+} from './expression';
 import type { Fait, Ligne, Operation, Params, Situation, Solution } from './modele';
 import { rationnel, versTexte } from './rationnel';
 import { choix, creerRng, entier, melange, type Rng } from './rng';
@@ -16,7 +23,27 @@ export function faitsActifs(params: Pick<Params, 'faits' | 'niveau'>, faits = re
 }
 
 const cleSolution = (s: Solution): string =>
-  s.decomposition === null ? 'piege' : signature(s.decomposition);
+  s.decomposition === null ? 'piege' : signatureOrdonnee(s.decomposition);
+
+/** Énoncé d'une ligne, la cible à gauche : 6 + 9. */
+export function enonceLigne(cible: Nombre, ligne: Ligne): Expression {
+  switch (ligne.operation) {
+    case '+':
+      return somme(feuille(cible), feuille(ligne.partenaire));
+    default:
+      throw new Error(`Opération pas encore prise en charge : ${ligne.operation}`);
+  }
+}
+
+/** La ligne où la cible est remplacée par ce qu'on y voit : 6 + 9 -> 5 + 1 + 9. */
+export function substituer(ligne: Ligne, vue: Expression): Expression {
+  switch (ligne.operation) {
+    case '+':
+      return somme(vue, feuille(ligne.partenaire));
+    default:
+      throw new Error(`Opération pas encore prise en charge : ${ligne.operation}`);
+  }
+}
 
 /**
  * Solutions d'une ligne : union des solutions des faits actifs pour son opération.
@@ -140,11 +167,16 @@ export function generer(params: Params, graine: number): Situation {
     }
   }
 
+  // Phase 1 : toujours les décompositions judicieuses des lignes, plus d'autres écritures.
+  const obligatoires = lignes
+    .flatMap((l) => solutionsDeLigne(cible, l, faits))
+    .flatMap((s) => (s.decomposition ? [s.decomposition] : []));
+
   return {
     graine,
     params,
     cible,
-    ecritures: ecrituresAttendues(cible, faits, rng),
+    ecritures: ecrituresProposees(cible, faits, obligatoires, rng),
     lignes,
     variante: params.variante,
   };

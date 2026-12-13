@@ -53,3 +53,13 @@ describe('expression', () => {
     expect(signature(somme(4, 2))).toBe(signature(somme(2, 4)));
   });
 });
+
+describe('égalité ordonnée', () => {
+  it('l’ordre compte, pas les parenthèses d’une somme', async () => {
+    const { egalesOrdonnees } = await import('../../src/core/expression');
+    expect(egalesOrdonnees(somme(5, 1), somme(1, 5))).toBe(false);
+    expect(egalesOrdonnees(somme(5, 1), somme(5, 1))).toBe(true);
+    expect(egalesOrdonnees(somme(somme(5, 1), 9), somme(5, 1, 9))).toBe(true);
+    expect(egalesOrdonnees(produit(4, 3), produit(3, 4))).toBe(false);
+  });
+});

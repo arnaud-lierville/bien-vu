@@ -6,16 +6,20 @@
 L'idée centrale : **ce que l'on peut voir dans un nombre**. Selon le calcul à faire, on ne
 « voit » pas la même chose dans un nombre, et c'est ce regard qui rend le calcul facile.
 
-Exemple de référence (à reproduire à l'identique à l'étape 2) :
+Exemple de référence (à reproduire à l'identique) :
 
-> **1. Ce que l'on peut voir dans 6**
-> 5 + 1 · 4 + 2 · 3 + 3 · …
+> **Ce que l'on peut voir dans 6**
+> 6 = 5 + 1 · 6 = 1 + 5 · 6 = 4 + 2 · 6 = 2 + 4 · 6 = 3 + 3 · Rien de spécial à voir
 >
-> **2. Que peut-on voir dans 6 si on lui ajoute…**
-> 7 → 3 + 3 (7 + 3 + 3 = 10 + 3 = 13)
-> 18 → 2 + 4 (18 + 2 + 4 = 20 + 4 = 24)
-> 15 → 5 + 1 (15 + 5 + 1 = 20 + 1 = 21)
-> 34 → rien de spécial à voir : 34 + 6 = 40
+> **… si on lui ajoute**
+> 6 + 7 → 3 + 3 + 7 = 3 + 10 = 13
+> 6 + 18 → 4 + 2 + 18 = 4 + 20 = 24
+> 6 + 15 → 1 + 5 + 15 = 1 + 20 = 21
+> 6 + 34 → rien de spécial à voir : 6 + 34 = 40
+
+**L'ordre des termes compte** : la cible est écrite à gauche (6 + 9), et ce qu'on y voit doit
+coller au partenaire. 6 + 9 = 5 + 1 + 9 est judicieux (1 + 9 = 10) ; 1 + 5 + 9 ne l'est pas.
+Donc 6 = 4 + 2 et 6 = 2 + 4 sont deux écritures distinctes.
 
 Usages : **projection au tableau**, **entraînement autonome** des élèves (sur ordinateur),
 **impression**. Niveaux : cycle 2 au cycle 4.
@@ -147,7 +151,7 @@ Notation : `a` = partenaire, `n` = cible. « Rond » = multiple de 10 (ou 100, 1
 
 | id | Op. | Ce qu'on voit dans la cible | Solution(s) | Piège | Écritures phase 1 |
 |---|---|---|---|---|---|
-| `dizaine-ajout` | + | de quoi atteindre la dizaine suivante de `a` | `p = 10 − (a mod 10)`, si `0 < p < n` : `n = p + (n − p)` | `a + n` rond (p = n) | sommes de 2 termes |
+| `dizaine-ajout` | + | de quoi atteindre la dizaine suivante de `a` | `p = 10 − (a mod 10)`, si `0 < p < n` : `n = (n − p) + p` (p collé à `a` : n + a) | `n + a` rond (p = n) | sommes de 2 termes, ordonnées |
 | `dizaine-retrait` | − (a − n) | de quoi revenir à la dizaine de `a` | `r = a mod 10`, si `0 < r < n` : `n = r + (n − r)` | `a − n` rond (r = n) | sommes de 2 termes |
 | `presque-doubles` | + | `a` ± 1 ou 2 | si `n > a` : `n = a + (n − a)` ; si `n < a` : `n = a − (a − n)` | `n = a` (double) | — |
 | `centaine` | + | de quoi atteindre la centaine suivante de `a` | `p = 100 − (a mod 100)`, si `0 < p < n` | `a + n` multiple de 100 | sommes de 2 termes |
@@ -181,7 +185,7 @@ Précisions :
   **juste au-dessus** (`p − q`) sont judicieux : 156 ÷ 12 → 120 + 36 et 180 − 24 ; 60 + 96 et
   144 + 12 sont « valide-inutile ». Le générateur choisit des dividendes tels que `q ÷ a ≤ 10`
   (pas de décomposition à 3 termes).
-- Phase 1 : au plus **6** écritures attendues, sans `0 + n`, `5 + 1` et `1 + 5` comptant pour une.
+- Phase 1 : au plus **8** écritures, sans `0 + n` ; `5 + 1` et `1 + 5` sont distinctes.
 
 Chaque fait a son fichier de tests : l'exemple de référence + cas limites + propriété
 « toute solution a la même valeur que la cible » (vérifiée sur 1000 tirages à graine fixe).
@@ -216,19 +220,25 @@ Règles :
 
 1. Analyser la saisie → `Expression` (sinon : message d'erreur de saisie, pas de verdict).
 2. Si `valeur ≠ cible` → `fausse`.
-3. Si la saisie **normalisée** est égale à la décomposition normalisée d'une des solutions →
-   `judicieuse`. Normalisation : aplatir les sommes/produits imbriqués, trier les termes des
-   sommes et les facteurs des produits ; les différences et quotients gardent leur ordre.
-4. Sinon → `valide-inutile`.
-5. Ligne piège : l'élève dispose d'un bouton « Rien de spécial à voir ». Cliquer dessus sur une
-   ligne non piège → `valide-inutile` avec la solution attendue affichée.
+3. Si la saisie est égale **dans le même ordre** à la décomposition d'une des solutions →
+   `judicieuse`. Comparaison : on aplatit les sommes/produits imbriqués, **sans trier** ; les
+   nombres sont comparés par leur valeur.
+4. Sinon → `valide-inutile`, avec une **suggestion** :
+   - mêmes termes dans un autre ordre (1 + 5 au lieu de 5 + 1) → « Presque ! Essaie dans l'autre
+     ordre » ;
+   - ligne piège → inviter à regarder le calcul tel quel ;
+   - sinon → indice propre au fait (« Cherche ce qui manque à 9 pour arriver à la dizaine »).
+5. « Rien de spécial à voir » est un choix comme les autres : judicieux sur une ligne piège,
+   `valide-inutile` (avec suggestion) ailleurs.
 
-Phase 1 (écritures attendues) : nombre **limité**, tirées au hasard (graine) parmi les écritures
-des faits actifs, affichées dans un **ordre aléatoire** ; dédoublonnées à l'ordre près.
+Phase 1 (écritures proposées) : affichées « 6 = 5 + 1 », **ordonnées** (2 + 4 ≠ 4 + 2). Elles
+contiennent toujours les décompositions judicieuses des lignes, complétées par d'autres
+écritures jusqu'à **8 au plus**, dans un **ordre aléatoire**, puis le choix « Rien de spécial à
+voir ». « … » signale qu'il existe d'autres écritures non affichées.
 
 Phase 1 en autonomie : chaque écriture saisie est acceptée si sa valeur égale la cible ;
-doublons signalés (à normalisation près : 2 + 4 = 4 + 2) ; une écriture juste hors de la liste
-attendue (ex. 2 + 2 + 2) est acceptée et marquée « autre écriture ».
+doublons signalés (dans le même ordre) ; une écriture juste hors de la liste (ex. 2 + 2 + 2) est
+acceptée et marquée « autre écriture ».
 
 ## Analyseur de saisie
 
@@ -260,12 +270,17 @@ ou au hasard · variante · nombre de lignes · piège · champ numérique (avan
 - Élément masqué = case grise discrète de la taille du contenu (pas de pointillés).
 - Clic sur un élément masqué = le dévoiler ; clic sur un élément dévoilé = le **surligner**
   (ou retirer le surlignage). Masquer : `←` ou « Tout masquer ».
-- Phase 2 : chaque ligne se dévoile en **deux temps** (la décomposition, puis la chaîne de
+- Phase 2 : chaque ligne s'écrit avec la cible à gauche (« 6 + 9 »). On **choisit une ligne**
+  (clic ou clavier), puis une **écriture de la colonne de gauche** : elle remplace la cible dans
+  la ligne et le verdict s'affiche (avec suggestion si besoin). Chaque ligne a un bouton
+  « Voir la réponse ».
+- Phase 2 au fil des `→` : chaque ligne se dévoile en **deux temps** (la décomposition, puis la chaîne de
   calcul). Toutes les solutions s'affichent, chacune avec le libellé de son fait.
 - Dans une série : `PageSuivante` / `PagePrécédente` changent de situation.
 
 ### M'entraîner
-Mêmes deux colonnes. Saisie clavier (ordinateur), validation à `Entrée`, verdict immédiat
+Mêmes deux colonnes. Pour chaque ligne, l'élève peut **choisir** une écriture de la colonne de
+gauche **ou taper** sa propre décomposition. Saisie clavier (ordinateur), validation à `Entrée`, verdict immédiat
 avec les trois messages ci-dessus, puis « Voir les corrections ». Pas de score ni de chrono.
 
 ### Imprimer

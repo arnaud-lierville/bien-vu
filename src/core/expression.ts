@@ -150,6 +150,37 @@ export function egales(a: Expression, b: Expression): boolean {
   return signature(a) === signature(b);
 }
 
+/** Aplatit les sommes/produits imbriqués SANS trier : l'ordre des termes est conservé. */
+export function aplatir(e: Expression): Expression {
+  switch (e.type) {
+    case 'nombre':
+      return e;
+    case 'somme':
+      return {
+        type: 'somme',
+        termes: e.termes.map(aplatir).flatMap((t) => (t.type === 'somme' ? t.termes : [t])),
+      };
+    case 'produit':
+      return {
+        type: 'produit',
+        facteurs: e.facteurs.map(aplatir).flatMap((f) => (f.type === 'produit' ? f.facteurs : [f])),
+      };
+    case 'difference':
+    case 'quotient':
+      return { type: e.type, gauche: aplatir(e.gauche), droite: aplatir(e.droite) };
+  }
+}
+
+/** Signature ordonnée : 5 + 1 et 1 + 5 diffèrent ; (5 + 1) + 9 et 5 + 1 + 9 sont égales. */
+export function signatureOrdonnee(e: Expression): string {
+  return cle(aplatir(e));
+}
+
+/** Égalité dans le même ordre (à l'aplatissement près). */
+export function egalesOrdonnees(a: Expression, b: Expression): boolean {
+  return signatureOrdonnee(a) === signatureOrdonnee(b);
+}
+
 /** Égalité de valeur. */
 export function memeValeur(a: Expression, b: Expression): boolean {
   return egal(evaluer(a), evaluer(b));

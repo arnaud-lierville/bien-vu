@@ -9,30 +9,39 @@ const n = (x: number) => nombre(rationnel(x));
 const sols = (cible: number, a: number) => dizaineAjout.solutions(n(cible), '+', n(a));
 const latex = (e: Expression | null) => (e === null ? null : versLatex(e));
 
-describe('dizaine-ajout — exemple de référence (cible 6)', () => {
-  it('7 → 3 + 3 (7 + 3 + 3 = 10 + 3 = 13)', () => {
+describe('dizaine-ajout — exemple de référence (cible 6, à gauche)', () => {
+  it('6 + 7 → 3 + 3 + 7 = 3 + 10 = 13', () => {
     const [s] = sols(6, 7);
     expect(latex(s?.decomposition ?? null)).toBe('3 + 3');
-    expect(chaineLatex(s?.chaine ?? [])).toBe('7 + 3 + 3 = 10 + 3 = 13');
+    expect(chaineLatex(s?.chaine ?? [])).toBe('3 + 3 + 7 = 3 + 10 = 13');
   });
-  it('18 → 2 + 4 (18 + 2 + 4 = 20 + 4 = 24)', () => {
+  it('6 + 18 → 4 + 2 + 18 = 4 + 20 = 24', () => {
     const [s] = sols(6, 18);
-    expect(latex(s?.decomposition ?? null)).toBe('2 + 4');
-    expect(chaineLatex(s?.chaine ?? [])).toBe('18 + 2 + 4 = 20 + 4 = 24');
+    expect(latex(s?.decomposition ?? null)).toBe('4 + 2');
+    expect(chaineLatex(s?.chaine ?? [])).toBe('4 + 2 + 18 = 4 + 20 = 24');
   });
-  it('15 → 5 + 1 (15 + 5 + 1 = 20 + 1 = 21)', () => {
+  it('6 + 15 → 1 + 5 + 15 = 1 + 20 = 21', () => {
     const [s] = sols(6, 15);
-    expect(latex(s?.decomposition ?? null)).toBe('5 + 1');
-    expect(chaineLatex(s?.chaine ?? [])).toBe('15 + 5 + 1 = 20 + 1 = 21');
+    expect(latex(s?.decomposition ?? null)).toBe('1 + 5');
+    expect(chaineLatex(s?.chaine ?? [])).toBe('1 + 5 + 15 = 1 + 20 = 21');
   });
-  it('34 → piège : 34 + 6 = 40', () => {
+  it('6 + 9 → 5 + 1 (le 1 collé au 9)', () => {
+    expect(latex(sols(6, 9)[0]?.decomposition ?? null)).toBe('5 + 1');
+  });
+  it('6 + 34 → piège : 6 + 34 = 40', () => {
     const [s] = sols(6, 34);
     expect(s?.decomposition).toBeNull();
-    expect(chaineLatex(s?.chaine ?? [])).toBe('34 + 6 = 40');
+    expect(chaineLatex(s?.chaine ?? [])).toBe('6 + 34 = 40');
   });
-  it('écritures de la phase 1 : 5 + 1, 4 + 2, 3 + 3', () => {
-    expect(dizaineAjout.ecritures(n(6)).map(versLatex)).toEqual(['5 + 1', '4 + 2', '3 + 3']);
-    expect(dizaineAjout.ecritures(n(7)).map(versLatex)).toEqual(['6 + 1', '5 + 2', '4 + 3']);
+  it('écritures ordonnées de la phase 1', () => {
+    expect(dizaineAjout.ecritures(n(6)).map(versLatex)).toEqual([
+      '5 + 1',
+      '1 + 5',
+      '4 + 2',
+      '2 + 4',
+      '3 + 3',
+    ]);
+    expect(dizaineAjout.ecritures(n(2)).map(versLatex)).toEqual(['1 + 1']);
   });
 });
 
@@ -44,10 +53,7 @@ describe('dizaine-ajout — cas limites', () => {
     expect(sols(6, 30)).toEqual([]);
     expect(sols(10, 30)).toHaveLength(1); // 30 + 10 = 40 : piège
     expect(sols(10, 30)[0]?.decomposition).toBeNull();
-    expect(latex(sols(12, 30)[0]?.decomposition ?? null)).toBe('10 + 2');
-  });
-  it('p = 1', () => {
-    expect(latex(sols(6, 9)[0]?.decomposition ?? null)).toBe('1 + 5');
+    expect(latex(sols(12, 30)[0]?.decomposition ?? null)).toBe('2 + 10');
   });
   it('autres opérations, décimaux, unités : ne s’applique pas', () => {
     expect(dizaineAjout.solutions(n(6), '×', n(7))).toEqual([]);

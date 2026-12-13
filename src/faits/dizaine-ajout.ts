@@ -1,6 +1,7 @@
 // Passer la dizaine : dans la cible n, on voit de quoi atteindre la dizaine suivante de a.
-// 7 + 6 : p = 3, 6 = 3 + 3 ; 7 + 3 + 3 = 10 + 3 = 13.
-// Piège : a + n est déjà rond (34 + 6 = 40).
+// La cible est écrite à gauche (n + a) : le complément p doit être collé à a.
+// 6 + 9 : p = 1, 6 = 5 + 1 ; 5 + 1 + 9 = 5 + 10 = 15.
+// Piège : n + a est déjà rond (6 + 34 = 40).
 
 import { feuille, somme, nombre, type Expression, type Nombre } from '../core/expression';
 import type { ChampNumerique, Fait, Operation, Solution } from '../core/modele';
@@ -22,15 +23,15 @@ function solutions(cible: Nombre, op: Operation, partenaire: Nombre): Solution[]
   if (n === null || a === null) return [];
   const p = 10 - (a % 10);
   if (p === n) {
-    return [{ decomposition: null, fait: ID, chaine: [somme(a, n), feuille(a + n)] }];
+    return [{ decomposition: null, fait: ID, chaine: [somme(n, a), feuille(n + a)] }];
   }
   if (p < n) {
     const reste = n - p;
     return [
       {
-        decomposition: somme(p, reste),
+        decomposition: somme(reste, p),
         fait: ID,
-        chaine: [somme(a, p, reste), somme(a + p, reste), feuille(a + n)],
+        chaine: [somme(reste, p, a), somme(reste, p + a), feuille(n + a)],
       },
     ];
   }
@@ -51,12 +52,15 @@ function partenairesFavorables(
   return melange(rng, resultat);
 }
 
-/** Sommes de deux termes non nuls, sans doublon d'ordre : 6 -> 5 + 1, 4 + 2, 3 + 3. */
+/** Sommes ordonnées de deux termes non nuls : 6 -> 5 + 1, 1 + 5, 4 + 2, 2 + 4, 3 + 3. */
 function ecritures(cible: Nombre): Expression[] {
   const n = entierPositif(cible);
   if (n === null) return [];
   const resultat: Expression[] = [];
-  for (let b = 1; b <= n / 2; b++) resultat.push(somme(n - b, b));
+  for (let b = 1; b <= n / 2; b++) {
+    resultat.push(somme(n - b, b));
+    if (n - b !== b) resultat.push(somme(b, n - b));
+  }
   return resultat;
 }
 
